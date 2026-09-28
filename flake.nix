@@ -341,6 +341,7 @@
     proxy-suite-flake = {
       url = "github:fufsob/proxy-suite-flake";
       inputs = {
+        disko.follows = "disko";
         nixpkgs.follows = "nixpkgs";
         zapret.follows = "zapret-discord-youtube";
       };

@@ -71,6 +71,8 @@
             "$(tput sgr0)"
 
           ${lib.getExe pkgs.jujutsu} status --no-pager
+          nix run .#write-files
+
         '';
 
       git-hooks = {

@@ -129,9 +129,9 @@
                   bd: ^${lib.getExe pkgs.blobdrop}
                   g: git
                   j: jj
-                  nrs: "nixos switch --fallback --option access-tokens=$env.GITHUB_TOKEN"
-                  nbs: "nixos boot --fallback --option access-tokens=$env.GITHUB_TOKEN"
-                  nfu: "nix flake update --option access-tokens $env.GITHUB_TOKEN"
+                  nrs: "nixos switch --fallback --option access-tokens=github.com=($env.GITHUB_TOKEN)"
+                  nbs: "nixos boot --fallback --option access-tokens=github.com=($env.GITHUB_TOKEN)"
+                  nfu: "nix flake update --option access-tokens github.com=($env.GITHUB_TOKEN)"
                   oc: opencode
                   cl: claude
                 }

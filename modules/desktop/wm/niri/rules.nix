@@ -27,7 +27,7 @@ in
   [
     # Floating window rules
     (makeFloatingWindowRule "com.free.clipse" 900 650)
-    (makeFloatingWindowRule "com.free.otter-launcher" 600 500)
+    (makeFloatingWindowRule "com.free.otter-launcher" 700 600)
     (makeFloatingWindowRule "com.free.fsel" 600 500)
     (makeFloatingWindowRule "com.free.nasctui" 700 600)
     (makeFloatingWindowRule "com.free.bluetui" 900 750)

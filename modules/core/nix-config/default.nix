@@ -116,9 +116,12 @@
         };
 
         templates = {
-          "nix-access-tokens.nix".content = ''
-            access-tokens = "github.com=${config.sops.placeholder."github/github_pat"}";
-          '';
+          "nix-access-tokens.nix" = {
+            content = ''
+              access-tokens = "github.com=${config.sops.placeholder."github/github_pat"}";
+            '';
+            mode = "0444";
+          };
         };
       };
       nix-secrets = {
@@ -130,9 +133,12 @@
           };
         };
         templates = {
-          "nix-access-tokens.nix".content = ''
-            access-tokens = "github.com=${config.nix-secrets.secrets."github/github_pat"}";
-          '';
+          "nix-access-tokens.nix" = {
+            content = ''
+              access-tokens = "github.com=${config.nix-secrets.secrets."github/github_pat"}";
+            '';
+            mode = "0444";
+          };
         };
       };
 
@@ -150,10 +156,6 @@
 
       nix = {
         channel.enable = false;
-        nixPath = [
-          "nixpkgs=${inputs.nixpkgs}"
-          "nixos-config=${self}"
-        ];
         registry =
           (lib.mapAttrs (_: value: {
               flake = value;
@@ -164,6 +166,11 @@
           };
 
         settings = {
+          nix-path = [
+            "nixpkgs=${inputs.nixpkgs}"
+            "nixos-config=${self}"
+          ];
+
           substituters = lib.mkForce [
             "http://localhost${config.services.ncro.settings.server.listen}"
           ];

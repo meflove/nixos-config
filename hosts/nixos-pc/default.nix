@@ -40,6 +40,7 @@
           fish
           nushell
           otter-launcher
+          fsel
           yazi
           zellij
           # Core modules
