@@ -2,7 +2,6 @@
 name: commit
 description: Creates well-formatted commits with conventional commit messages and emoji. Use when committing changes with proper commit message format.
 argument-hint: [language] [vcs_backend] [user context]
-disable-model-invocation: true
 allowed-tools: Bash(git *) Bash(jj *)
 ---
 

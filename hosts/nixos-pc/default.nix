@@ -87,7 +87,7 @@
           database
           ## AI modules
           claude
-          opencode
+          # opencode
           mcp
           ;
       };

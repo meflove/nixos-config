@@ -11,6 +11,23 @@
       ...
     }: let
       opencode = pkgs.llm-agents.opencode2;
+      provider = "opencode"; # zai
+      providerRunArgs =
+        if provider == "zai"
+        then [
+          "--run 'export ANTHROPIC_AUTH_TOKEN=\"$(cat ${config.nix-secrets.secrets."ai/zai_api_key".path})\"'"
+        ]
+        else if provider == "opencode"
+        then [
+          "--run 'export OPENCODE_API_KEY=\"$(cat ${config.nix-secrets.secrets."ai/opencode_api_key".path})\"'"
+        ]
+        else [];
+      commonRunArgs = [
+        "--run 'export GITHUB_PERSONAL_ACCESS_TOKEN=\"$(cat ${config.nix-secrets.secrets."github/github_pat".path})\"'"
+        "--run 'export CONTEXT7_API_KEY=\"$(cat ${config.nix-secrets.secrets."mcp/context7_api_key".path})\"'"
+        "--run 'export HUGGINGFACE_API_KEY=\"$(cat ${config.nix-secrets.secrets."mcp/huggingface_api_key".path})\"'"
+      ];
+
       opencode-wrapped = pkgs.symlinkJoin {
         pname = "opencode-wrapped";
         version = lib.getVersion opencode;
@@ -20,10 +37,7 @@
         postBuild = ''
           ln -s $out/bin/opencode2 $out/bin/opencode
           wrapProgram $out/bin/opencode \
-            --run 'export ANTHROPIC_AUTH_TOKEN=$(cat ${config.nix-secrets.secrets."ai/zai_api_key".path})' \
-            --run 'export GITHUB_PERSONAL_ACCESS_TOKEN=$(cat ${config.nix-secrets.secrets."github/github_pat".path})' \
-            --run 'export CONTEXT7_API_KEY=$(cat ${config.nix-secrets.secrets."mcp/context7_api_key".path})' \
-            --run 'export HUGGINGFACE_API_KEY=$(cat ${config.nix-secrets.secrets."mcp/huggingface_api_key".path})' \
+            ${lib.concatStringsSep " \\\n  " (providerRunArgs ++ commonRunArgs)} \
             --set OPENCODE_EXPERIMENTAL_BACKGROUND_SUBAGENTS true \
             --set OPENCODE_ENABLE_EXA 1
         '';
@@ -31,16 +45,14 @@
     in {
       nix-secrets = {
         secrets = lib.flattenSecrets {
-          ai = {
-            zai_api_key = {};
-          };
+          ai =
+            lib.genAttrs [
+              "zai_api_key"
+              "opencode_api_key"
+            ] (_: {
+              owner = lib.userName;
+            });
         };
-      };
-      services.ollama = {
-        enable = true;
-        loadModels = [
-          "qwen3-embedding:4b"
-        ];
       };
       hm = {
         sops = {
@@ -56,7 +68,12 @@
 
           enableMcpIntegration = true;
 
-          context = ./AGENTS.md;
+          context =
+            pkgs.concatText "claude-context" [
+              ../PROMPT.md
+              ./AGENTS.md
+            ]
+            |> builtins.readFile;
 
           commands = ./commands;
           agents = inputs.claude-agents.outPath;

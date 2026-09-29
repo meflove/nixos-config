@@ -2,7 +2,6 @@
 name: full_review
 description: Comprehensive review using multiple specialized agents in parallel. Performs coordinated code quality, security, architecture, performance, and testing reviews with consolidated report.
 argument-hint: [files-or-directories] [--tdd-review]
-disable-model-invocation: true
 ---
 
 # Full Review Orchestrator
