@@ -8,6 +8,7 @@
         firewall.checkReversePath = true;
         nftables = {
           enable = true;
+          flushRuleset = false;
 
           firewall = {
             enable = true;

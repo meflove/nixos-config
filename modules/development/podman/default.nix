@@ -14,6 +14,24 @@
         };
       };
 
+      networking.nftables.firewall = {
+        zones.container.interfaces = ["podman0"];
+
+        rules = {
+          container-dns = {
+            from = ["container"];
+            to = ["fw"];
+            allowedTCPPorts = [53];
+            allowedUDPPorts = [53];
+          };
+          container-outgoing = {
+            from = ["container"];
+            to = ["uplink"];
+            verdict = "accept";
+          };
+        };
+      };
+
       virtualisation = {
         podman = {
           enable = true;

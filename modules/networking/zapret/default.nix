@@ -52,6 +52,8 @@
 
               "nushell.sh"
 
+              "cdn.fwupd.org"
+
               "dl.winehq.org"
 
               "static.crates.io"

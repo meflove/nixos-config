@@ -73,6 +73,10 @@
                 };
               };
 
+              init = {
+                defaultBranch = "main";
+              };
+
               diff = {
                 renames = "copies";
                 interHunkContext = 10;

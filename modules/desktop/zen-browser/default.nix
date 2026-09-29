@@ -10,7 +10,6 @@
       config,
       lib,
       pkgs,
-      inputs,
       ...
     }: let
       inherit (lib) flattenAttrsDot;
@@ -22,21 +21,19 @@
       hm = {
         programs.zen-browser = {
           enable = true;
-          package = inputs.zen-browser.packages.${lib.hostPlatform}.beta;
           setAsDefaultBrowser = true;
 
-          nativeMessagingHosts = [pkgs.firefoxpwa];
+          # nativeMessagingHosts = [pkgs.firefoxpwa];
 
           policies = {
             AutofillAddressEnabled = true;
-            AutofillCreditCardEnabled = false;
+            AutofillCreditCardEnabled = true;
             DisableAppUpdate = true;
             DisableFeedbackCommands = true;
             DisableFirefoxStudies = true;
             DisablePocket = true; # save webs for later reading
             DisableTelemetry = true;
             DontCheckDefaultBrowser = true;
-            OfferToSaveLoginsDefault = false;
             OfferToSaveLogins = false;
             PasswordManagerEnabled = false;
             PDFjs.Enabled = false;
@@ -56,6 +53,8 @@
             SearchEngines = {
               Default = "Google";
               Remove = [
+                "Qwant"
+                "Ecosia"
                 "Amazon.com"
                 "Bing"
                 "DuckDuckGo"
@@ -63,7 +62,6 @@
                 "eBay"
                 "MetaGer"
                 "Mojeek"
-                "Perplexity"
                 "SearXNG - searx.be"
                 "StartPage"
                 "Twitter"

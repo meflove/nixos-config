@@ -30,6 +30,7 @@ let
     lix-module.nixosModules.default
     steam-config-nix.nixosModules.default
     ncro.nixosModules.default
+    angeldust-nix-packages.nixosModules.default
   ];
 
   homeModules = with inputs; [

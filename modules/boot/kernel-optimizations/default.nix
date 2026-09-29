@@ -24,21 +24,26 @@
       boot = let
         consoleLogLevel = 3;
 
-        kernel = pkgs.cachyosKernels.linux-cachyos-latest.override {
-          pname = "linux-cachyos-lto-x86_64-v3";
+        kernelArgs = {
+          pname =
+            "linux-cachyos"
+            + (lib.optionalString (kernelArgs.lto != "none") "-lto-${kernelArgs.lto}")
+            + "-${kernelArgs.processorOpt}";
 
           cpusched = "bore";
           performanceGovernor = true;
           tickrate = "full";
-          lto = "thin";
+          lto = "none";
           processorOpt = "x86_64-v3";
-          autofdo = true;
+          autofdo = kernelArgs.lto != "none";
           bbr3 = true;
 
-          # FIXME: remove after fix
-          # https://github.com/CachyOS/linux-cachyos/issues/1031
-          structuredExtraConfig.DRM_GUD = lib.kernel.no;
+          acpiCall = true;
         };
+
+        kernel =
+          pkgs.cachyosKernels.linux-cachyos-latest.override
+          kernelArgs;
 
         kernelPackages = (pkgs.linuxKernel.packagesFor kernel).extend (final: prev: {
           zfs_cachyos = final.callPackage "${inputs.nix-cachyos-kernel.outPath}/zfs-cachyos" {

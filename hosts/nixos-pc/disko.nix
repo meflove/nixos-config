@@ -63,6 +63,16 @@
                     mountpoint = "/srv";
                     inherit mountOptions;
                   };
+                  "@swap" = {
+                    mountpoint = "/swap";
+                    mountOptions = ["noatime"];
+                    swap = {
+                      swapfile = {
+                        size = "32G";
+                        priority = 10;
+                      };
+                    };
+                  };
                 };
               };
             };

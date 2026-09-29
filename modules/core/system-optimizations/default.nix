@@ -14,8 +14,8 @@
       zramSwap = {
         enable = true;
         priority = 100;
-        swapDevices = 2;
-        memoryPercent = 50;
+        swapDevices = 1;
+        memoryPercent = 100;
       };
 
       systemd.tmpfiles.settings = {

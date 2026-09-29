@@ -5,6 +5,56 @@
 
   outputs = args: import ./lib args;
 
+  nixConfig = {
+    allow-import-from-derivation = true;
+    extra-experimental-features = ["pipe-operators"];
+    extra-substituters = [
+      "https://mirror.yandex.ru/nixos?priority=10"
+      "https://nixos-cache-proxy.cofob.dev?priority=20"
+      "https://cache.nixos.org?priority=30"
+      "https://aseipp-nix-cache.freetls.fastly.net?priority=20"
+      "https://nix-gaming.cachix.org?priority=30"
+      "https://chaotic-nyx.cachix.org?priority=30"
+      "https://nix-community.cachix.org?priority=30"
+      "https://hyprland.cachix.org?priority=30"
+      "https://yazi.cachix.org?priority=30"
+      "https://devenv.cachix.org?priority=30"
+      "https://nvim-treesitter-main.cachix.org?priority=30"
+      "https://niri.cachix.org?priority=30"
+      "https://watersucks.cachix.org?priority=30"
+      "https://claude-code.cachix.org?priority=30"
+      "https://meflove.cachix.org?priority=30"
+      "https://nixpkgs-unfree.cachix.org?priority=30"
+      "https://ayugram-desktop.cachix.org?priority=30"
+      "https://tg-owt.cachix.org?priority=30"
+      "https://nix-secrets.cachix.org?priority=30"
+      "https://attic.xuyh0120.win/lantian?priority=30"
+      "https://cache.xinux.uz?priority=30"
+      "https://cache.nixos-cuda.org?priority=70"
+    ];
+    extra-trusted-public-keys = [
+      "cache.nixos.org-1:6NCHdD59X431o0gWypbMrAURkbJ16ZPMQFGspcDShjY="
+      "nix-gaming.cachix.org-1:nbjlureqMbRAxR1gJ/f3hxemL9svXaZF/Ees8vCUUs4="
+      "chaotic-nyx.cachix.org-1:HfnXSw4pj95iI/n17rIDy40agHj12WfF+Gqk6SonIT8="
+      "nix-community.cachix.org-1:mB9FSh9qf2dCimDSUo8Zy7bkq5CX+/rkCWyvRCYg3Fs="
+      "hyprland.cachix.org-1:a7pgxzMz7+chwVL3/pzj6jIBMioiJM7ypFP8PwtkuGc="
+      "yazi.cachix.org-1:Dcdz63NZKfvUCbDGngQDAZq6kOroIrFoyO064uvLh8k="
+      "devenv.cachix.org-1:w1cLUi8dv3hnoSPGAuibQv+f9TZLr6cv/Hm9XgU50cw="
+      "nvim-treesitter-main.cachix.org-1:cbwE6blfW5+BkXXyeAXoVSu1gliqPLHo2m98E4hWfZQ="
+      "niri.cachix.org-1:Wv0OmO7PsuocRKzfDoJ3mulSl7Z6oezYhGhR+3W2964="
+      "watersucks.cachix.org-1:6gadPC5R8iLWQ3EUtfu3GFrVY7X6I4Fwz/ihW25Jbv8="
+      "claude-code.cachix.org-1:YeXf2aNu7UTX8Vwrze0za1WEDS+4DuI2kVeWEE4fsRk="
+      "meflove.cachix.org-1:daXeLaZBNNJOngNUDEoylRfvtai2uSFOqdg29fN+7N8="
+      "nixpkgs-unfree.cachix.org-1:hqvoInulhbV4nJ9yJOEr+4wxhDV4xq2d1DK7S6Nj6rs="
+      "ayugram-desktop.cachix.org-1:AZ5EqHrJsAKL5YkZYLPEsb1FdD9QlypUwQ0REcJftgA="
+      "tg-owt.cachix.org-1:lp0BukIhSK3EIyLcDhDZ5zABgT48nmNp6t4SnZ0wr8w="
+      "nix-secrets.cachix.org-1:NSwybk1LexO4kPH755itLM1t2NGegVq9YR22KlG8Vp0="
+      "lantian:EeAUQ+W+6r7EtwnmYjeVwx5kOGEBpjlBfPlzGlTNvHc="
+      "cache.xinux.uz:BXCrtqejFjWzWEB9YuGB7X2MV4ttBur1N8BkwQRdH+0="
+      "cache.nixos-cuda.org:74DUi4Ye579gUqzH4ziL9IyiJBlDpMRn9MBN8oNan9M="
+    ];
+  };
+
   inputs = {
     angeldust-nix-packages = {
       url = "git+https://tangled.org/did:plc:jv6arfakxixeyppnbxhf6blz";

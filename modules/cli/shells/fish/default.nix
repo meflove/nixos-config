@@ -175,9 +175,9 @@
               bd = lib.getExe pkgs.blobdrop;
               g = "git";
               j = "jj";
-              nrs = "nixos switch --fallback --option access-tokens=(cat ${config.nix-secrets.secrets."github/github_pat".path})";
-              nbs = "nixos boot --fallback --option access-tokens=(cat ${config.nix-secrets.secrets."github/github_pat".path})";
-              nfu = "nix flake update --option access-tokens (cat ${config.nix-secrets.secrets."github/github_pat".path})";
+              nrs = "nixos switch --option access-tokens=(cat ${config.nix-secrets.secrets."github/github_pat".path})";
+              nbs = "nixos boot --option access-tokens=github=(cat ${config.nix-secrets.secrets."github/github_pat".path})";
+              nfu = "nix flake update --option access-tokens github=(cat ${config.nix-secrets.secrets."github/github_pat".path})";
               oc = "opencode";
               cl = "claude";
 

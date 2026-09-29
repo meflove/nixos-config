@@ -56,6 +56,7 @@
       # devenv = inputs.devenv.packages.${system}.devenv;  # use prev.devenv to avoid lix-module override issue
 
       # fixes
+      cudaPackages = final.master.cudaPackages;
       nix = final.lix;
       nixos-cli = inputs.nixos-cli.packages.${system}.nixos-cli.override {nix = final.lix;};
       nix-update =

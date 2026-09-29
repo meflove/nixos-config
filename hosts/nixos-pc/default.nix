@@ -66,6 +66,7 @@
           torrent
           xdg
           zen-browser
+          icloud-keychain
           music
           productivity
           communication

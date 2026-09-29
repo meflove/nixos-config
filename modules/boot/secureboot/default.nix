@@ -13,7 +13,7 @@
       boot = {
         lanzaboote = {
           enable = true;
-          pkiBundle = "/var/lib/secureboot";
+          pkiBundle = "/var/lib/sbctl";
           autoGenerateKeys.enable = true;
           autoEnrollKeys = {
             enable = true;
