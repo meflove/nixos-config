@@ -206,7 +206,11 @@ in {
           ];
 
           substituters = lib.mkForce [
-            "http://localhost${config.services.ncro.settings.server.listen}"
+            (
+              if config.services.caddy.enable
+              then "https://nix-cache.home.arpa"
+              else "http://localhost${config.services.ncro.settings.server.listen}"
+            )
           ];
 
           connect-timeout = 5;
@@ -244,18 +248,25 @@ in {
         '';
       };
 
-      services.ncro = {
-        enable = true;
-        settings = {
-          server.listen = ":9600";
-          upstreams =
-            map (cache: {
-              inherit (cache) url;
-              public_key = lib.mkIf (cache ? public_key) cache.public_key;
-              priority = cache.priority or 30;
-              filters = cache.filters or [];
-            })
-            caches;
+      services = {
+        caddy = {
+          virtualHosts = {
+            "https://nix-cache.home.arpa".extraConfig = "reverse_proxy 127.0.0.1:9600";
+          };
+        };
+        ncro = {
+          enable = true;
+          settings = {
+            server.listen = ":9600";
+            upstreams =
+              map (cache: {
+                inherit (cache) url;
+                public_key = lib.mkIf (cache ? public_key) cache.public_key;
+                priority = cache.priority or 30;
+                filters = cache.filters or [];
+              })
+              caches;
+          };
         };
       };
     };

@@ -1,6 +1,10 @@
 {
   flake = _: {
-    nixosModules.${baseNameOf ./.} = {pkgs, ...}: {
+    nixosModules.${baseNameOf ./.} = {
+      config,
+      pkgs,
+      ...
+    }: {
       services = {
         ollama = {
           enable = true;
@@ -16,6 +20,8 @@
         };
 
         open-webui.enable = true;
+
+        caddy.virtualHosts."https://open-webui.home.arpa".extraConfig = "reverse_proxy 127.0.0.1:${toString config.services.open-webui.port}";
       };
     };
   };

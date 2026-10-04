@@ -54,6 +54,19 @@
                 allowedTCPPorts = [8080];
               };
 
+              caddy-http = {
+                from = ["local"];
+                to = ["fw"];
+                allowedTCPPorts = [80];
+              };
+
+              caddy-https = {
+                from = ["local"];
+                to = ["fw"];
+                allowedTCPPorts = [443];
+                allowedUDPPorts = [443];
+              };
+
               private-wake-on-lan = {
                 from = "all";
                 to = ["private"];

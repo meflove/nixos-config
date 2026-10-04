@@ -32,6 +32,7 @@
           vpn
           zapret
           network-tools
+          caddy
           # Cli modules
           atuin
           cli-basic-stuff

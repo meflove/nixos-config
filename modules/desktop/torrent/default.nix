@@ -6,24 +6,32 @@
       pkgs,
       ...
     }: {
-      services.transmission = {
-        enable = true;
-        package = pkgs.transmission_4;
-        webHome = pkgs.flood-for-transmission;
+      services = {
+        caddy = {
+          virtualHosts = {
+            "https://torrent.home.arpa".extraConfig = "reverse_proxy 127.0.0.1:${toString config.services.transmission.settings.rpc-port}";
+          };
+        };
 
-        performanceNetParameters = true;
-        openPeerPorts = true;
-        openRPCPort = true;
+        transmission = {
+          enable = true;
+          package = pkgs.transmission_4;
+          webHome = pkgs.flood-for-transmission;
 
-        home = "/home/${lib.userName}/Torrents";
-        downloadDirPermissions = "777";
+          performanceNetParameters = true;
+          openPeerPorts = true;
+          openRPCPort = true;
 
-        settings = {
-          watch-dir-enabled = true;
-          trash-original-torrent-files = true;
+          home = "/home/${lib.userName}/Torrents";
+          downloadDirPermissions = "777";
 
-          download-dir = "${config.services.transmission.home}";
-          watch-dir = "${config.services.transmission.home}/torrent_files";
+          settings = {
+            watch-dir-enabled = true;
+            trash-original-torrent-files = true;
+
+            download-dir = "${config.services.transmission.home}";
+            watch-dir = "${config.services.transmission.home}/torrent_files";
+          };
         };
       };
 
