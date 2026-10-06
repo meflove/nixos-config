@@ -327,6 +327,15 @@ recipients, run `sops-update-keys`.
 - `modules/development/ai/opencode/AGENTS.md` is NOT repo docs — it is the
   user's global opencode context file deployed by the opencode module. Don't
   reformat or "clean" it.
+- The OMC Claude Code plugin is patched at build time (`omcPlugin` in
+  `modules/development/ai/claude/default.nix`): its manifest declares 47
+  `./skills/<name>/` paths plus `./commands/`, and Home Manager's symlink farm
+  makes all 48 resolve outside the plugin root, so Claude Code drops them as
+  "path escapes plugin directory". Both keys are stripped and the components
+  load by convention instead. The HUD's rate-limit element is fed by
+  `modules/development/ai/claude/usage-provider.nix` (opencode Go `/v1/usage`),
+  because OMC's built-in usage provider only knows Anthropic, z.ai, MiniMax
+  and Kimi.
 - `ignore/` holds logs/coredumps — irrelevant to config.
 - Comments in nix files use `# INFO:` / `# WARN:` markers for important notes.
 

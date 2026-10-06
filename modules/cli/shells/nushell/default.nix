@@ -95,7 +95,9 @@
               };
             };
 
-            extraConfig =
+            extraConfig = let
+              tokens = "github.com=($env.GITHUB_TOKEN) gitlab.com=PAT:($env.GITLAB_TOKEN)";
+            in
               # nu
               ''
                 if $nu.is-interactive {
@@ -129,9 +131,9 @@
                   bd: ^${lib.getExe pkgs.blobdrop}
                   g: git
                   j: jj
-                  nrs: "nixos switch --option access-tokens=github.com=($env.GITHUB_TOKEN)"
-                  nbs: "nixos boot --option access-tokens=github.com=($env.GITHUB_TOKEN)"
-                  nfu: "nix flake update --option access-tokens github.com=($env.GITHUB_TOKEN)"
+                  nrs: "nixos switch --option access-tokens=$'${tokens}'"
+                  nbs: "nixos boot --option access-tokens=$'${tokens}'"
+                  nfu: "nix flake update --option access-tokens $'${tokens}'"
                   oc: opencode
                   cl: claude
                 }

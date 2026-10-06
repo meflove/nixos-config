@@ -147,12 +147,17 @@ in {
               mode = "0444";
             };
           };
+          gitlab = {
+            gitlab_pat = {
+              mode = "0444";
+            };
+          };
         };
 
         templates = {
           "nix-access-tokens.nix" = {
             content = ''
-              access-tokens = "github.com=${config.sops.placeholder."github/github_pat"}";
+              access-tokens = "github.com=${config.sops.placeholder."github/github_pat"} gitlab.com=${config.sops.placeholder."gitlab/gitlab_pat"}";
             '';
             mode = "0444";
           };
@@ -165,11 +170,17 @@ in {
               mode = "0444";
             };
           };
+          gitlab = {
+            gitlab_pat = {
+              mode = "0444";
+            };
+          };
         };
+
         templates = {
           "nix-access-tokens.nix" = {
             content = ''
-              access-tokens = "github.com=${config.nix-secrets.secrets."github/github_pat"}";
+              access-tokens = "github.com=${config.nix-secrets.secrets."github/github_pat"} gitlab.com=PAT:${config.nix-secrets.secrets."gitlab/gitlab_pat"}";
             '';
             mode = "0444";
           };
@@ -184,6 +195,10 @@ in {
         extraInit = ''
           if [ -f ${config.nix-secrets.secrets."github/github_pat".path} ]; then
             export GITHUB_TOKEN=$(cat ${config.nix-secrets.secrets."github/github_pat".path})
+          fi
+
+          if [ -f ${config.nix-secrets.secrets."gitlab/gitlab_pat".path} ]; then
+            export GITLAB_TOKEN=$(cat ${config.nix-secrets.secrets."gitlab/gitlab_pat".path})
           fi
         '';
       };

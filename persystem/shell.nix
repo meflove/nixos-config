@@ -5,6 +5,7 @@
       url = "file+file:///dev/null";
       flake = false;
     };
+    nix-direnv.url = "github:nix-community/nix-direnv";
     mk-shell-bin.url = "github:rrbutani/nix-mk-shell-bin";
     git-hooks.url = "github:cachix/git-hooks.nix";
     git-hooks-nix.follows = "git-hooks";
@@ -12,12 +13,38 @@
     nix2container.url = "github:nlewo/nix2container";
     flake-compat.url = "github:NixOS/flake-compat";
   };
+
   perSystem = {
     config,
     lib,
     pkgs,
     ...
   }: {
+    files.file = {
+      ".envrc" = {
+        text =
+          # bash
+          ''
+            #!/usr/bin/env bash
+
+            source "${inputs.nix-direnv.outPath}/direnvrc"
+
+            export DEVENV_IN_DIRENV_SHELL=true
+
+            watch_file flake.nix
+            watch_file flake.lock
+            watch_file persystem/shell.nix
+
+            mkdir -p "$PWD/.devenv"
+            DEVENV_ROOT_FILE="$PWD/.devenv/root"
+            printf %s "$PWD" >"$DEVENV_ROOT_FILE"
+            if ! use flake . --override-input devenv-root "file+file://$DEVENV_ROOT_FILE"; then
+              echo "devenv could not be built. The devenv environment was not loaded. Make the necessary changes to devenv.nix and hit enter to try again." >&2
+            fi
+          '';
+      };
+    };
+
     devenv.shells.default = {
       name = "nixland";
       env.REPO_HOST = "github";
@@ -71,7 +98,6 @@
             "$(tput sgr0)"
 
           ${lib.getExe pkgs.jujutsu} status --no-pager
-          write-all
         '';
 
       git-hooks = {

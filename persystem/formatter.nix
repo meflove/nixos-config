@@ -48,6 +48,7 @@
             ".sops.yaml"
             ".gitignore"
             ".envrc"
+            ".devenv"
           ];
         };
         formatter = {

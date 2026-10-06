@@ -286,6 +286,14 @@
       url = "github:LilleAila/nix-cursors";
       inputs.nixpkgs.follows = "nixpkgs";
     };
+    nix-direnv = {
+      url = "github:nix-community/nix-direnv";
+      inputs = {
+        flake-parts.follows = "flake-parts";
+        nixpkgs.follows = "nixpkgs";
+        treefmt-nix.follows = "treefmt-nix";
+      };
+    };
     nix-flatpak = {
       url = "github:gmodena/nix-flatpak";
     };
@@ -333,7 +341,6 @@
       inputs = {
         home-manager.follows = "home-manager";
         nixpkgs.follows = "nixpkgs";
-        nixpkgs-nixcord.follows = "nixpkgs";
         treefmt-nix.follows = "treefmt-nix";
       };
     };
@@ -354,6 +361,9 @@
     };
     nixpkgs-master = {
       url = "github:NixOS/nixpkgs";
+    };
+    nixpkgs-packages = {
+      follows = "nixpkgs";
     };
     nnf = {
       url = "github:thelegy/nixos-nftables-firewall";

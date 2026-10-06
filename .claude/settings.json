@@ -4,7 +4,7 @@
       {
         "hooks": [
           {
-            "command": "/nix/store/2x25f0dldfs5bp1anrk8hwimz48n89gr-claude-format-hook/bin/claude-format-hook",
+            "command": "/nix/store/r7jps7ylr6jria1g2n0nkcqwqmg4ah51-claude-format-hook/bin/claude-format-hook",
             "type": "command"
           }
         ],

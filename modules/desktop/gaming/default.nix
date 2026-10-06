@@ -72,7 +72,7 @@
           extraCompatPackages = with pkgs; [
             proton-ge-bin
             nur.repos.vladexa.proton-cachyos-v3
-            angeldust-pkgs.proton-cachyos-linuwux
+            angeldust-pkgs.proton-linuwux
           ];
 
           gamescopeSession = {
@@ -245,7 +245,7 @@
 
             if [[ -d "$GAME_DIR/game/wine" ]]; then
               [[ -L "$GAME_DIR/game/wine" ]] || rm -rf "$GAME_DIR/game/wine"
-              ln -sfn ${pkgs.angeldust-pkgs.proton-cachyos-linuwux.out} "$GAME_DIR/game/wine"
+              ln -sfn ${pkgs.angeldust-pkgs.proton-linuwux.out} "$GAME_DIR/game/wine"
               echo "Linked Proton-LinUwUx-patch for ${dir}"
             fi
           '';
@@ -257,10 +257,10 @@
       hm = {
         home = {
           file = {
-            ".config/heroic/tools/proton/GE-Proton11-1-LinUwUx-patch".source =
-              pkgs.angeldust-pkgs.proton-cachyos-linuwux;
-            ".steam/root/compatibilitytools.d/GE-Proton11-1-LinUwUx-patch".source =
-              pkgs.angeldust-pkgs.proton-cachyos-linuwux;
+            ".config/heroic/tools/proton/Proton-LinUwUx-patch".source =
+              pkgs.angeldust-pkgs.proton-linuwux;
+            ".steam/root/compatibilitytools.d/Proton-LinUwUx-patch".source =
+              pkgs.angeldust-pkgs.proton-linuwux;
           };
 
           packages = let

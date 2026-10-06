@@ -13,6 +13,11 @@
               mode = "0444";
             };
           };
+          gitlab = {
+            gitlab_pat = {
+              mode = "0444";
+            };
+          };
         };
       };
       programs.fish = {
@@ -21,6 +26,21 @@
       };
 
       hm = {
+        sops = {
+          secrets = lib.flattenSecrets {
+            github = {
+              github_pat = {
+                mode = "0444";
+              };
+            };
+            gitlab = {
+              gitlab_pat = {
+                mode = "0444";
+              };
+            };
+          };
+        };
+
         programs = {
           nix-your-shell = {
             enable = true;
@@ -168,16 +188,18 @@
               se = "sudoedit";
             };
 
-            shellAbbrs = {
+            shellAbbrs = let
+              tokens = "github.com=(cat ${config.nix-secrets.secrets."github/github_pat".path}) gitlab.com=PAT:(cat ${config.nix-secrets.secrets."gitlab/gitlab_pat"})";
+            in {
               mkdir = "mkdir -p";
               rm = "rm -rf";
               cp = "cp -r";
               bd = lib.getExe pkgs.blobdrop;
               g = "git";
               j = "jj";
-              nrs = "nixos switch --option access-tokens=(cat ${config.nix-secrets.secrets."github/github_pat".path})";
-              nbs = "nixos boot --option access-tokens=github=(cat ${config.nix-secrets.secrets."github/github_pat".path})";
-              nfu = "nix flake update --option access-tokens github=(cat ${config.nix-secrets.secrets."github/github_pat".path})";
+              nrs = ''nixos switch --option access-tokens="${tokens}"'';
+              nbs = ''nixos boot --option access-tokens="${tokens}"'';
+              nfu = ''nix flake update --option access-tokens "${tokens}"'';
               oc = "opencode";
               cl = "claude";
 

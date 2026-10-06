@@ -150,8 +150,8 @@
             maxCacheTtl = 86400;
 
             pinentry = {
-              package = pkgs.pinentry-curses;
-              program = "pinentry-curses";
+              package = pkgs.pinentry-egui;
+              program = "pinentry-egui";
             };
           };
           ssh-agent = {
