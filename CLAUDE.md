@@ -211,9 +211,9 @@ modules/
 ├── cli/             # shells/ (fish, nushell), yazi, zellij, atuin, fastfetch, gopass,
 │                    #   nix-cli, cli-basic-stuff, fsel, iris, otter-launcher
 ├── desktop/         # wm/ (niri, hyprland, hyprlock, waybar, vicinae, notifications/ (dunst, mako)),
-│                    #   terms/ (ghostty, kitty), gaming, flatpak, theming, zen-browser,
-│                    #   communication/ (nixcord), media-tools, music, productivity, torrent,
-│                    #   pipewire-soundpad, xdg, hyprscope
+│                    #   activity-watch, terms/ (ghostty, kitty), gaming, flatpak, theming,
+│                    #   zen-browser, communication/ (nixcord), media-tools, music, productivity,
+│                    #   torrent, pipewire-soundpad, xdg, hyprscope
 └── development/     # editor (Neovim via angeldust-nvimWrap), vcs/ (git, jujutsu), direnv, podman,
                      #   virt-manager, database, ai/ (claude, opencode, mcp, gemini, ollama)
 ```

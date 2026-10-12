@@ -79,9 +79,12 @@
         };
         pedantix.inputs = {
           flake-parts.follows = "flake-parts";
-          git-hooks-nix.inputs = {
-            flake-compat.follows = "flake-compat";
-            nixpkgs.follows = "nixpkgs";
+          git-hooks-nix = {
+            follows = "git-hooks-nix";
+            inputs = {
+              flake-compat.follows = "flake-compat";
+              nixpkgs.follows = "nixpkgs";
+            };
           };
         };
         rustowl.inputs = {
@@ -128,6 +131,7 @@
         flake-parts.follows = "flake-parts";
         ghostty.follows = "ghostty";
         git-hooks.follows = "git-hooks";
+        nix.inputs.git-hooks-nix.follows = "git-hooks-nix";
         nixd.inputs.treefmt-nix.follows = "treefmt-nix";
         nixpkgs.follows = "nixpkgs";
         rust-overlay.follows = "rust-overlay";
@@ -185,7 +189,11 @@
       };
     };
     git-hooks-nix = {
-      follows = "git-hooks";
+      url = "github:cachix/git-hooks.nix";
+      inputs = {
+        flake-compat.follows = "flake-compat";
+        nixpkgs.follows = "nixpkgs";
+      };
     };
     home-manager = {
       url = "github:nix-community/home-manager";
@@ -341,6 +349,7 @@
       inputs = {
         home-manager.follows = "home-manager";
         nixpkgs.follows = "nixpkgs";
+        nixpkgs-packages.follows = "nixpkgs-packages";
         treefmt-nix.follows = "treefmt-nix";
       };
     };
@@ -363,7 +372,7 @@
       url = "github:NixOS/nixpkgs";
     };
     nixpkgs-packages = {
-      follows = "nixpkgs";
+      url = "github:NixOS/nixpkgs/nixos-unstable";
     };
     nnf = {
       url = "github:thelegy/nixos-nftables-firewall";
@@ -393,7 +402,7 @@
       };
     };
     pkgs-by-name = {
-      follows = "pkgs-by-name-for-flake-parts";
+      url = "github:drupol/pkgs-by-name-for-flake-parts";
     };
     pkgs-by-name-for-flake-parts = {
       url = "github:drupol/pkgs-by-name-for-flake-parts";
@@ -442,6 +451,18 @@
     system24-theme = {
       url = "github:refact0r/system24";
       flake = false;
+    };
+    tangled-cli = {
+      url = "git+https://tangled.org/did:plc:g5uweck3xar3m745g43giuhr";
+      inputs = {
+        flake-parts.follows = "flake-parts";
+        git-hooks-nix = {
+          follows = "git-hooks-nix";
+          inputs.flake-compat.follows = "flake-compat";
+        };
+        nixpkgs.follows = "nixpkgs";
+        treefmt-nix.follows = "treefmt-nix";
+      };
     };
     treefmt-nix = {
       url = "github:numtide/treefmt-nix";

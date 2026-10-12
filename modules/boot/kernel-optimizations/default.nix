@@ -139,7 +139,6 @@
           "rd.udev.log_level=${toString consoleLogLevel}"
           "udev.log_priority=${toString consoleLogLevel}"
           "vt.global_cursor_default=0"
-          # "bgrt_disable"
 
           # Boot optimisations
           "rd.udev.timeout=0" # Don't wait for USB devices
@@ -150,9 +149,10 @@
           "intel_idle.max_cstate=1"
           "page_alloc.shuffle=1"
           "lpj=2496000"
+          "zswap.enabled=0"
 
           # Diagnostics / noise suppression
-          "pci=noaer"
+          # "pci=noaer"
           "nowatchdog"
 
           # Security trade-offs

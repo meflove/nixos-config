@@ -10,7 +10,7 @@
     # attrset-style (type/owner/repo/ref) inputs as follows targets
     nixpkgs.url = "github:NixOS/nixpkgs/nixos-unstable";
     nixpkgs-master.url = "github:NixOS/nixpkgs";
-    nixpkgs-packages.follows = "nixpkgs";
+    nixpkgs-packages.url = "github:NixOS/nixpkgs/nixos-unstable";
     angeldust-nix-packages = {
       url = "git+https://tangled.org/did:plc:jv6arfakxixeyppnbxhf6blz";
       # INFO: keep the subtree on nix-packages' own pinned inputs; dev tooling

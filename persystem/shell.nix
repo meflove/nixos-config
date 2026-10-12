@@ -8,7 +8,7 @@
     nix-direnv.url = "github:nix-community/nix-direnv";
     mk-shell-bin.url = "github:rrbutani/nix-mk-shell-bin";
     git-hooks.url = "github:cachix/git-hooks.nix";
-    git-hooks-nix.follows = "git-hooks";
+    git-hooks-nix.url = "github:cachix/git-hooks.nix";
     statix.url = "github:molybdenumsoftware/statix";
     nix2container.url = "github:nlewo/nix2container";
     flake-compat.url = "github:NixOS/flake-compat";

@@ -58,6 +58,7 @@
           debloat
           usb
           # Desktop modules
+          activity-watch
           flatpak
           gaming
           ghostty
@@ -84,6 +85,7 @@
           editor
           git
           jujutsu
+          tangled
           podman
           virt-manager
           database

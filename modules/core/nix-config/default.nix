@@ -203,6 +203,7 @@ in {
         '';
       };
 
+      hm.nix.enable = false;
       nix = {
         channel.enable = false;
         registry =
@@ -266,7 +267,7 @@ in {
       services = {
         caddy = {
           virtualHosts = {
-            "https://nix-cache.home.arpa".extraConfig = "reverse_proxy 127.0.0.1:9600";
+            "https://nix-cache.home.arpa".extraConfig = "reverse_proxy 127.0.0.1${config.services.ncro.settings.server.listen}";
           };
         };
         ncro = {

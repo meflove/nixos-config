@@ -30,7 +30,7 @@
       args = [
         "--stdio"
       ];
-      command = lib.getExe pkgs.typescript-language-server;
+      command = lib.getExe pkgs.master.typescript-language-server;
       extensionToLanguage = {
         ".js" = "javascript";
         ".jsx" = "javascriptreact";
