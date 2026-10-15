@@ -114,34 +114,93 @@
           '';
       };
 
+      selectionStyle = "inverse";
+
+      imageStyle = "left-png";
+      imageLines = 16;
+
+      baseHeight = 17;
+
+      images = {
+        left-png = {
+          format = "kitty";
+          path = ../../../pics/kotost.png;
+          width = 24;
+          position = "right";
+          padding = [0 0 0 1];
+        };
+        top-png = {
+          format = "kitty";
+          path = "${../../../pics/kotost.png}";
+          width = imageLines;
+          position = "top";
+          padding = [0 0 1 0];
+        };
+        none = {path = "";};
+      };
+
+      selection =
+        if selectionStyle == "inverse"
+        then {
+          prefix = "  ▌ ";
+          inverse = true;
+        }
+        else {
+          # "   " + ESC[31;1m + "> "ansi_to_tui раскрасит)
+          prefix = "   [31;1m> ";
+          inverse = false;
+        };
+
       otterConfig = {
         general = {
+          height =
+            baseHeight
+            + (
+              if imageStyle == "top-png"
+              then imageLines
+              else 0
+            );
           default_module = "app";
           empty_module = "a";
           exec_cmd = "${lib.getExe pkgs.bashNonInteractive} -c";
           vi_mode = false;
-          esc_to_abort = true;
           cheatsheet_entry = "?";
           cheatsheet_viewer = "${lib.getExe pkgs.less} -R; ${lib.getExe' pkgs.ncurses "clear"}";
-          clear_screen_after_execution = false;
-          loop_mode = false;
           external_editor = lib.getExe pkgs.editor;
         };
+
         interface = {
-          header_cmd = "${lib.getExe config.hm.programs.fastfetch.package} --structure break:colors:break:os:wm:shell:kernel:term:uptime:datetime:break --key-type icon --logo-type data --logo \"$(${lib.getExe pkgs.krabby} name pikachu --no-title)\"";
-          header = "  [34m [0m otter-launcher [34m>[0m ";
-          header_cmd_trimmed_lines = 1;
-          list_prefix = "     ";
-          selection_prefix = "   [31;1m> ";
-          place_holder = "type and search";
+          # header = "  [34m [0m otter-launcher [34m>[0m ";
+          header = "$(${lib.getExe config.hm.programs.fastfetch.package} --structure break:colors:break:os:wm:shell:kernel:term:uptime:datetime:break --key-type icon --logo none --pipe false)";
+          header_color = "reset";
+
+          padding = [0 1 0 1];
+
+          prompt_sign = "> ";
+          prompt_sign_color = "blue";
+
           suggestion_mode = "list";
-          suggestion_lines = 5;
+          suggestion_position = "bottom";
+
+          placeholder = "";
+
+          separator = true;
+          separator_label = " otter ";
+
+          scrollbar = true;
+
+          list_prefix = "     ";
+          selection_prefix = selection.prefix;
+          selection_prefix_color = "red";
+          inverse_selection = selection.inverse;
           prefix_padding = 3;
-          prefix_color = "[33m";
-          description_color = "[38m";
-          place_holder_color = "[90m";
-          hint_color = "[90m";
+          prefix_color = "yellow";
+
+          description_color = "reset";
         };
+
+        image = images.${imageStyle};
+
         modules =
           (
             if withFsel
