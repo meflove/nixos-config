@@ -100,6 +100,9 @@
             in
               # nu
               ''
+                # for testing :)
+                source inline_testing.nu
+
                 if $nu.is-interactive {
                   $env.ZELLIJ_CONFIG_DIR = ($nu.home-dir | path join .config zellij)
 
@@ -273,8 +276,8 @@
                 }
 
                 # completers setup
-                let fish_completer = {|spans|
-                  fish --command $"complete '--do-complete=($spans | str replace --all "'" "\\'" | str join ' ')'"
+                let fish_completer = {|place|
+                  fish --command $"complete '--do-complete=($place.command | str replace --all "'" "\\'" | str join ' ')'"
                   | from tsv --flexible --noheaders --no-infer
                   | rename value description
                   | update value {|row|
@@ -287,30 +290,29 @@
                     }
                 }
 
-                let carapace_completer = {|spans: list<string>|
-                  $env.CARAPACE_LENIENT = 1
-                  carapace $spans.0 nushell ...$spans | from json
+                let carapace_completer = {|place|
+                  CARAPACE_LENIENT=1 carapace $place.command.0 nushell ...$place.command | from json
                 }
 
-                let external_completer = {|spans|
-                  let expanded_alias = scope aliases
-                  | where name == $spans.0
-                  | get -o 0.expansion
-
-                  let spans = if $expanded_alias != null {
-                    $spans
-                    | skip 1
-                    | prepend ($expanded_alias | split row ' ' | take 1)
-                  } else {
-                    $spans
-                  }
-
-                  match $spans.0? {
+                let external_completer = {|place|
+                  # let expanded_alias = scope aliases
+                  # | where name == $place.command.0
+                  # | get -o 0.expansion
+                  #
+                  # let spans = if $expanded_alias != null {
+                  #   $spans
+                  #   | skip 1
+                  #   | prepend ($expanded_alias | split row ' ' | take 1)
+                  # } else {
+                  #   $spans
+                  # }
+                  match $place.command.0 {
                     nu => $fish_completer
                     git => $fish_completer
                     jj => $fish_completer
+                    nix => $fish_completer
                     _ => $carapace_completer
-                  } | do $in $spans
+                  } | do $in $place
                 }
 
                 $env.config.completions.external.enable = true
