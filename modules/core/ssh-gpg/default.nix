@@ -1,12 +1,13 @@
-{
-  flake = _: {
-    nixosModules.${baseNameOf ./.} = {
+_: {
+  angl.core.ssh-gpg = {
+    nixos = {
       lib,
       pkgs,
+      user,
       ...
     }: {
       imports = [
-        ./ssh-notifier.nix
+        ./_ssh-notifier.nix
       ];
 
       nix-secrets = {
@@ -25,7 +26,7 @@
                 "ssh_priv"
                 "gpg_pub"
                 "gpg_priv"
-              ] (_: {owner = lib.userName;});
+              ] (_: {owner = user.userName;});
             };
           };
         };
@@ -90,73 +91,71 @@
             ;
         };
       };
+    };
 
-      hm = {
-        programs = {
-          ssh = {
-            enable = true;
-            enableDefaultConfig = false;
+    homeManager = {pkgs, ...}: {
+      programs = {
+        ssh = {
+          enable = true;
+          enableDefaultConfig = false;
 
-            includes = [
-              "config.d/*"
-            ];
-            settings = {
-              "github.com" = {
-                HostName = "github.com";
-                User = "git";
-                IdentityFile = "~/.ssh/id_ed25519";
-              };
-
-              "tangled.org" = {
-                HostName = "tangled.org";
-                User = "git";
-                IdentityFile = "~/.ssh/id_ed25519";
-                AddressFamily = "inet";
-              };
-
-              "codeberg.org" = {
-                HostName = "codeberg.org";
-                User = "git";
-                IdentityFile = "~/.ssh/id_ed25519";
-              };
-
-              "*" = {
-                ForwardAgent = false;
-                AddKeysToAgent = "no";
-                Compression = false;
-                ServerAliveInterval = 0;
-                ServerAliveCountMax = 3;
-                HashKnownHosts = false;
-                UserKnownHostsFile = "~/.ssh/known_hosts";
-                ControlMaster = "no";
-                ControlPath = "~/.ssh/master-%r@%n:%p";
-                ControlPersist = "no";
-              };
+          includes = [
+            "config.d/*"
+          ];
+          settings = {
+            "github.com" = {
+              HostName = "github.com";
+              User = "git";
+              IdentityFile = "~/.ssh/id_ed25519";
             };
-          };
 
-          gpg = {
-            enable = true;
+            "tangled.org" = {
+              HostName = "tangled.org";
+              User = "git";
+              IdentityFile = "~/.ssh/id_ed25519";
+              AddressFamily = "inet";
+            };
+
+            "codeberg.org" = {
+              HostName = "codeberg.org";
+              User = "git";
+              IdentityFile = "~/.ssh/id_ed25519";
+            };
+
+            "*" = {
+              ForwardAgent = false;
+              AddKeysToAgent = "no";
+              Compression = false;
+              ServerAliveInterval = 0;
+              ServerAliveCountMax = 3;
+              HashKnownHosts = false;
+              UserKnownHostsFile = "~/.ssh/known_hosts";
+              ControlMaster = "no";
+              ControlPath = "~/.ssh/master-%r@%n:%p";
+              ControlPersist = "no";
+            };
           };
         };
 
-        services = {
-          gpg-agent = {
-            enable = true;
-            enableFishIntegration = true;
-            enableNushellIntegration = true;
+        gpg = {
+          enable = true;
+        };
+      };
 
-            defaultCacheTtl = 86400;
-            maxCacheTtl = 86400;
+      services = {
+        gpg-agent = {
+          enable = true;
 
-            pinentry = {
-              package = pkgs.pinentry-egui;
-              program = "pinentry-egui";
-            };
+          defaultCacheTtl = 86400;
+          maxCacheTtl = 86400;
+
+          pinentry = {
+            package = pkgs.pinentry-egui;
+            program = "pinentry-egui";
           };
-          ssh-agent = {
-            enable = true;
-          };
+        };
+        ssh-agent = {
+          enable = true;
         };
       };
     };

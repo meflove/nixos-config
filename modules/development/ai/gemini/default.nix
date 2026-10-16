@@ -1,9 +1,32 @@
-{
-  flake = _: {
-    nixosModules.${baseNameOf ./.} = {
-      pkgs,
+{angl, ...}: {
+  angl.development.ai.gemini = {
+    includes = [
+      angl.development.ai.mcp
+      angl.core.secrets.nix-secrets
+      angl.core.secrets.sops-nix
+    ];
+
+    nixos = {
+      lib,
+      user,
+      ...
+    }: {
+      nix-secrets = {
+        secrets = lib.flattenSecrets {
+          ai = {
+            gemini_api_key = {
+              owner = user.userName;
+            };
+          };
+        };
+      };
+    };
+
+    homeManager = {
       config,
       lib,
+      pkgs,
+      osConfig,
       ...
     }: let
       gemini-wrapped = pkgs.symlinkJoin {
@@ -12,10 +35,9 @@
         buildInputs = [pkgs.makeWrapper];
         postBuild = ''
           wrapProgram $out/bin/gemini \
-            --run 'export GEMINI_API_KEY=$(cat ${config.nix-secrets.secrets."ai/gemini_api_key".path})' \
-            --run 'export GITHUB_PERSONAL_ACCESS_TOKEN=$(cat ${config.nix-secrets.secrets."github/github_pat".path})' \
-            --run 'export CONTEXT7_API_KEY=$(cat ${config.nix-secrets.secrets."mcp/context7_api_key".path})' \
-            --run 'export HUGGINGFACE_API_KEY=$(cat ${config.nix-secrets.secrets."mcp/huggingface_api_key".path})' \
+            --run 'export GEMINI_API_KEY=$(cat ${osConfig.nix-secrets.secrets."ai/gemini_api_key".path})' \
+            --run 'export GITHUB_PERSONAL_ACCESS_TOKEN=$(cat ${osConfig.nix-secrets.secrets."github/github_pat".path})' \
+            --run 'export CONTEXT7_API_KEY=$(cat ${osConfig.nix-secrets.secrets."mcp/context7_api_key".path})'
         '';
       };
 
@@ -24,64 +46,53 @@
         servers
         |> lib.mapAttrs (_: server: lib.removeAttrs server ["type"]);
     in {
-      nix-secrets = {
+      sops = {
         secrets = lib.flattenSecrets {
           ai = {
-            gemini_api_key = {
-              owner = lib.userName;
-            };
+            gemini_api_key = {};
           };
         };
       };
 
-      hm = {
-        sops = {
-          secrets = lib.flattenSecrets {
-            ai = {
-              gemini_api_key = {};
-            };
-          };
+      home = {
+        packages = lib.attrValues {
+          inherit
+            (pkgs)
+            geminicommit
+            nodejs
+            ;
+        };
+      };
+
+      programs.antigravity-cli = {
+        enable = true;
+        package = gemini-wrapped;
+        useLegacyGeminiConfig = true;
+
+        context = {
+          GEMINI = builtins.readFile ./GEMINI.md;
         };
 
-        home = {
-          packages = lib.attrValues {
-            inherit
-              (pkgs)
-              geminicommit
-              nodejs
-              ;
-          };
-        };
+        settings = {
+          mcpServers = removeTypeFromServers config.programs.mcp.servers;
 
-        programs.gemini-cli = {
-          enable = true;
-          package = gemini-wrapped;
+          context.fileName = ["GEMINI.md"];
 
-          context = {
-            GEMINI = builtins.readFile ./GEMINI.md;
+          security = {
+            auth = {
+              selectedType = "gemini-api-key";
+            };
           };
 
-          settings = {
-            mcpServers = removeTypeFromServers config.hm.programs.mcp.servers;
+          tools = {
+            exclude = ["ShellTool(rm -rf)"];
+          };
 
-            context.fileName = ["GEMINI.md"];
+          general = {
+            preferredEditor = lib.getExe pkgs.editor;
 
-            security = {
-              auth = {
-                selectedType = "gemini-api-key";
-              };
-            };
-
-            tools = {
-              exclude = ["ShellTool(rm -rf)"];
-            };
-
-            general = {
-              preferredEditor = lib.getExe pkgs.editor;
-
-              checkpointing = {
-                enabled = false;
-              };
+            checkpointing = {
+              enabled = false;
             };
           };
         };

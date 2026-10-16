@@ -1,105 +1,112 @@
-{
+{angl, ...}: {
   flake-file.inputs = {
     hyprland.url = "github:hyprwm/Hyprland";
   };
-  flake = _: {
-    nixosModules.${baseNameOf ./.} = {
-      config,
-      lib,
-      pkgs,
+
+  angl.desktop.wm.hyprland = {
+    includes = [
+      angl.desktop.wm.session
+      angl.desktop.wm.wayland
+      angl.desktop.wm.hyprlock
+      angl.desktop.zen-browser
+      angl.desktop.xdg
+
+      angl.cli.clipse
+      angl.cli.otter-launcher
+    ];
+
+    nixos = {
+      host,
       inputs,
       ...
-    }: let
-      settings = import ./settings.nix {inherit config;};
-      rules = import ./rules.nix;
-      binds = import ./binds.nix {inherit config lib pkgs inputs;};
-    in {
+    }: {
+      imports = [inputs.hyprland.nixosModules.default];
+
       programs = {
         dconf.enable = true;
 
         xwayland.enable = true;
         hyprland = {
           enable = true;
-          package = inputs.hyprland.packages.${lib.hostPlatform}.hyprland;
-          portalPackage = inputs.hyprland.packages.${lib.hostPlatform}.xdg-desktop-portal-hyprland;
+          package = inputs.hyprland.packages.${host.system}.hyprland;
+          portalPackage = inputs.hyprland.packages.${host.system}.xdg-desktop-portal-hyprland;
         };
       };
+    };
 
-      hm = {
-        wayland.windowManager.hyprland = {
-          inherit (config.programs.hyprland) enable package portalPackage;
+    homeManager = {
+      config,
+      lib,
+      pkgs,
+      host,
+      inputs,
+      osConfig,
+      ...
+    }: let
+      settings = import ./_settings.nix {inherit config lib host;};
+      rules = import ./_rules.nix;
+      binds = import ./_binds.nix {inherit config lib pkgs inputs osConfig host;};
+    in {
+      imports = [inputs.hyprland.homeManagerModules.default];
 
-          systemd = {
-            enable = true;
+      wayland.windowManager.hyprland = {
+        inherit (osConfig.programs.hyprland) enable package portalPackage;
 
-            variables = [
-              "--all"
-              "DISPLAY"
-              "WAYLAND_DISPLAY"
-              "XDG_CURRENT_DESKTOP"
+        systemd = {
+          enable = true;
+
+          variables = [
+            "--all"
+            "DISPLAY"
+            "WAYLAND_DISPLAY"
+            "XDG_CURRENT_DESKTOP"
+          ];
+
+          enableXdgAutostart = true;
+        };
+
+        xwayland.enable = true;
+
+        settings =
+          settings
+          // {
+            exec-once = [
+              "systemctl --user start hyprland-session.target"
+              "systemctl --user start hyprpolkitagent"
+
+              "[workspace 1 silent] ${lib.getExe inputs.ayugram-desktop.packages.${host.system}.default}"
+              "[workspace 2 silent] ${lib.getExe config.programs.zen-browser.package}"
+              # "[workspace special silent] ${lib.getExe pkgs.angeldust-pkgs.soundcloud-desktop}"
             ];
 
-            enableXdgAutostart = true;
+            bind = binds;
+            bindm = [
+              "Super, mouse:272, movewindow"
+              "Super, mouse:273, resizewindow"
+            ];
+
+            windowrule = rules.windowRules;
+            layerrule = rules.layerRules;
           };
+      };
 
-          xwayland.enable = true;
-
-          settings =
-            settings
-            // {
-              exec-once = [
-                "systemctl --user start hyprland-session.target"
-                "systemctl --user start hyprpolkitagent"
-                "${lib.getExe pkgs.awww} img ${../../../../pics/lock_screen.png}"
-
-                "[workspace 1 silent] ${lib.getExe inputs.ayugram-desktop.packages.${lib.hostPlatform}.default}"
-                "[workspace 2 silent] ${lib.getExe config.programs.zen-browser.package}"
-                # "[workspace special silent] ${lib.getExe pkgs.angeldust-pkgs.soundcloud-desktop}"
-              ];
-
-              bind = binds;
-              bindm = [
-                "Super, mouse:272, movewindow"
-                "Super, mouse:273, resizewindow"
-              ];
-
-              windowrule = rules.windowRules;
-              layerrule = rules.layerRules;
-            };
+      home = {
+        packages = lib.attrValues {
+          inherit
+            (pkgs)
+            libnotify
+            hyppolkitagent
+            ;
         };
 
-        xdg = {
-          portal = {
-            enable = true;
-            extraPortals = lib.attrValues {
-              inherit
-                (pkgs)
-                xdg-desktop-portal-gtk
-                xdg-desktop-portal-wlr
-                xdg-desktop-portal-gnome
-                ;
-            };
-          };
-        };
+        sessionVariables = {
+          QT_QPA_PLATFORM = "wayland";
+          WLR_NO_HARDWARE_CURSORS = "1";
 
-        home = {
-          packages = lib.attrValues {
-            inherit
-              (pkgs)
-              libnotify
-              hyppolkitagent
-              ;
-          };
-
-          sessionVariables = {
-            QT_QPA_PLATFORM = "wayland";
-            WLR_NO_HARDWARE_CURSORS = "1";
-
-            XDG_SESSION_TYPE = "wayland";
-            WLR_RENDERER = "vulkan";
-            ELECTRON_OZONE_PLATFORM_HINT = "wayland";
-            NIXOS_OZONE_WL = "1";
-          };
+          XDG_SESSION_TYPE = "wayland";
+          WLR_RENDERER = "vulkan";
+          ELECTRON_OZONE_PLATFORM_HINT = "wayland";
+          NIXOS_OZONE_WL = "1";
         };
       };
     };

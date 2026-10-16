@@ -1,28 +1,23 @@
-{
-  extendedLib,
-  self,
-  ...
-}: {
+{self, ...}: {
   flake-file.inputs = {
     ayugram-desktop = {
       url = "github:ndfined-crp/ayugram-desktop";
-      inputs = extendedLib.mkNativeInputs [] self.inputs.ayugram-desktop.inputs;
+      inputs = (import ../../parts/_lib.nix).mkNativeInputs [] self.inputs.ayugram-desktop.inputs;
     };
   };
-  flake = _: {
-    nixosModules.${baseNameOf ./.} = {
+
+  angl.desktop.communication = {
+    homeManager = {
       lib,
       pkgs,
       ...
     }: {
-      hm = {
-        home.packages = lib.attrValues {
-          inherit
-            (pkgs)
-            # session-desktop
-            ayugram-desktop
-            ;
-        };
+      home.packages = lib.attrValues {
+        inherit
+          (pkgs)
+          # session-desktop
+          ayugram-desktop
+          ;
       };
     };
   };

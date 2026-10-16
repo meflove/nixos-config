@@ -1,9 +1,11 @@
-{
-  flake = _: {
-    nixosModules.${baseNameOf ./.} = {
+_: {
+  angl.core.users = {
+    nixos = {
       config,
       lib,
       pkgs,
+      host,
+      user,
       ...
     }: {
       sops = {
@@ -21,7 +23,7 @@
 
       services = {
         getty = {
-          autologinUser = lib.userName;
+          autologinUser = user.userName;
           autologinOnce = true;
         };
         userborn.enable = true;
@@ -34,20 +36,23 @@
           else pkgs.bash;
 
         groups = {
-          ${lib.userName} = {};
+          ${user.userName} = {};
           media = {};
         };
 
         users = {
-          ${lib.userName} = {
+          ${user.userName} = {
             hashedPasswordFile = config.security.nix-secrets.secrets.pass.path;
 
-            shell = config.hm.programs.fish.package;
+            shell =
+              if config.programs.fish.enable
+              then config.programs.fish.package
+              else pkgs.bash;
 
-            home = "/home/" + lib.userName;
+            home = "/home/" + user.userName;
             createHome = true;
 
-            openssh.authorizedKeys.keys = import ./ssh-keys.nix;
+            openssh.authorizedKeys.keys = import ./_ssh-keys.nix;
 
             extraGroups = [
               "input"
@@ -57,7 +62,7 @@
               "wheel"
             ];
 
-            description = "nixos system user, owner of ${lib.hostName}!";
+            description = "nixos system user, owner of ${host.hostName}!";
           };
 
           root = {

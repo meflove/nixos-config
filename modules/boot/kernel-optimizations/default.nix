@@ -1,28 +1,52 @@
 {
+  config,
+  angl,
+  ...
+}: let
+  ccacheConfig = config.angl.core.ccache.meta.ccacheConfig;
+in {
   flake-file.inputs = {
     nix-cachyos-kernel.url = "github:xddxdd/nix-cachyos-kernel";
   };
-  flake = _: {
-    nixosModules.${baseNameOf ./.} = {
+
+  angl.boot.kernel-optimizations = {
+    includes = [angl.core.ccache];
+
+    nixos = {
+      config,
       lib,
       pkgs,
       inputs,
       ...
     }: {
-      services.scx = {
+      # INFO: sched_ext runs through scx_loader (services.scx is gone).
+      # `--performance` disables core compaction on its own and conflicts with
+      # `--no-core-compaction`, so only the extra `--per-cpu-dsq` remains.
+      services.scx-loader = {
         enable = true;
-        package = pkgs.scx.rustscheds;
 
-        scheduler = "scx_lavd";
-        extraArgs = [
-          "--performance"
-          "--no-core-compaction"
-          "--per-cpu-dsq"
-        ];
+        config = {
+          default_sched = "scx_lavd";
+          scheds.scx_lavd.auto_mode = [
+            "--performance"
+            "--per-cpu-dsq"
+          ];
+        };
       };
 
       boot = let
         consoleLogLevel = 3;
+
+        ccacheStdenv = pkgs.ccacheStdenv.override {
+          extraConfig = ccacheConfig;
+        };
+
+        helpers = pkgs.callPackage "${inputs.nix-cachyos-kernel.outPath}/helpers.nix" {};
+
+        ccacheClang = pkgs.ccache.links {
+          unwrappedCC = helpers.buildLLVM.clangUseLLVM;
+          extraConfig = ccacheConfig;
+        };
 
         kernelArgs = {
           pname =
@@ -33,38 +57,34 @@
           cpusched = "bore";
           performanceGovernor = true;
           tickrate = "full";
-          lto = "none";
+          lto = "thin";
           processorOpt = "x86_64-v3";
           autofdo = kernelArgs.lto != "none";
           bbr3 = true;
-
           acpiCall = true;
         };
 
         kernel =
           pkgs.cachyosKernels.linux-cachyos-latest.override
-          kernelArgs;
+          (kernelArgs
+            // lib.optionalAttrs config.programs.ccache.enable (
+              if kernelArgs.lto == "none"
+              then {
+                stdenv = ccacheStdenv;
+              }
+              else {
+                extraMakeFlags = ["CC=${ccacheClang}/bin/clang"];
+              }
+            ));
 
-        kernelPackages = (pkgs.linuxKernel.packagesFor kernel).extend (final: prev: {
-          zfs_cachyos = final.callPackage "${inputs.nix-cachyos-kernel.outPath}/zfs-cachyos" {
-            inherit (inputs.nix-cachyos-kernel) inputs;
-            variant = "linux-cachyos";
-          };
-
-          nvidiaPackages =
-            prev.nvidiaPackages
-            // {
-              latest = prev.nvidiaPackages.latest.overrideAttrs (_: previous: {
-                passthru =
-                  previous.passthru
-                  // {
-                    open = previous.passthru.open.overrideAttrs (_: p: {
-                      patches = (p.patches or []) ++ [./nvidia-open-gpio-const.patch];
-                    });
-                  };
-              });
+        kernelPackages = helpers.kernelModuleLLVMOverride (
+          (pkgs.linuxKernel.packagesFor kernel).extend (final: _: {
+            zfs_cachyos = final.callPackage "${inputs.nix-cachyos-kernel.outPath}/zfs-cachyos" {
+              inherit (inputs.nix-cachyos-kernel) inputs;
+              variant = "linux-cachyos";
             };
-        });
+          })
+        );
       in {
         inherit kernelPackages;
         # kernelPackages = pkgs.cachyosKernels.linuxPackages-cachyos-latest;
@@ -114,6 +134,21 @@
               CONTEXT_TRACKING = yes;
             };
           }
+          {
+            # INFO: both are pure-Rust modules and break the build with
+            # DEBUG_INFO_BTF_MODULES: the kernel passes `--lang_exclude=rust`,
+            # so a module made only of Rust CUs yields an empty BTF, pahole
+            # silently writes no detached .BTF file (rc 0) and resolve_btfids
+            # fails with "FAILED: load BTF from ...: No such file or directory".
+            # Neither is used here: x86 frequency scaling is intel_pstate, and
+            # the C drivers (BLK_DEV_NULL_BLK, CPUFREQ_DT) stay enabled.
+            name = "no_rust_modules";
+            patch = null;
+            structuredExtraConfig = with pkgs.lib.kernel; {
+              BLK_DEV_RUST_NULL = no;
+              CPUFREQ_DT_RUST = no;
+            };
+          }
         ];
         kernelModules = [
           "v4l2loopback"
@@ -121,10 +156,6 @@
 
         blacklistedKernelModules = ["intel_oc_wdt"];
 
-        initrd = {
-          verbose = false;
-          systemd.enable = true;
-        };
         plymouth.enable = true;
 
         inherit consoleLogLevel;

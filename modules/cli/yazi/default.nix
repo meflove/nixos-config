@@ -1,50 +1,53 @@
-{
+_: {
   flake-file.inputs = {
     yazi.url = "github:sxyazi/yazi";
   };
-  flake = _: {
-    nixosModules.${baseNameOf ./.} = {
+  angl.cli.yazi = {
+    homeManager = {
       config,
       lib,
       pkgs,
+      host,
+      osConfig,
       ...
     }: {
-      hm = {
-        programs.yazi =
-          {
-            enable = true;
-            enableFishIntegration = true;
-            enableNushellIntegration = true;
-            # package = inputs.yazi.packages.${lib.hostPlatform}.default;
+      home.packages = lib.attrValues {
+        inherit
+          (pkgs)
+          djvulibre
+          ffmpegthumbnailer
+          glow
+          imagemagick
+          jq
+          p7zip-rar
+          transmission_4
+          wl-clipboard
+          ouch
+          ;
+      };
 
-            extraPackages = lib.attrValues {
-              inherit
-                (pkgs)
-                djvulibre
-                ffmpegthumbnailer
-                glow
-                imagemagick
-                jq
-                p7zip-rar
-                transmission_4
-                wl-clipboard
-                ouch
-                ;
-            };
-          }
-          // (import ./settings/main.nix {
-            inherit
-              pkgs
-              lib
-              config
-              ;
-          });
+      programs.yazi =
+        {
+          enable = true;
+          package = pkgs.yazi;
+        }
+        // (import ./settings/_main.nix {
+          inherit
+            pkgs
+            lib
+            config
+            osConfig
+            ;
+          inherit
+            (host)
+            flakeDir
+            ;
+        });
 
-        xdg.mimeApps = {
-          defaultApplications = {
-            "inode/directory" = ["yazi.desktop"];
-            "inode/mount-point" = ["yazi.desktop"];
-          };
+      xdg.mimeApps = {
+        defaultApplications = {
+          "inode/directory" = ["yazi.desktop"];
+          "inode/mount-point" = ["yazi.desktop"];
         };
       };
     };

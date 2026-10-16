@@ -1,26 +1,27 @@
-{
-  flake = _: {
-    nixosModules.${baseNameOf ./.} = _: let
-      outputPreset = import ./output_preset.nix;
-      inputPreset = import ./input_preset.nix;
-    in {
+_: let
+  jamoPreset = import ./_jamo_preset.nix;
+  inputPreset = import ./_input_preset.nix;
+in {
+  angl.core.easyeffects = {
+    nixos = {
       programs = {
         dconf.enable = true;
       };
-      hm = {
-        services.easyeffects = {
-          enable = true;
+    };
 
-          extraPresets = {
-            music = outputPreset;
-            micro = inputPreset;
-          };
+    homeManager = {
+      services.easyeffects = {
+        enable = true;
+
+        extraPresets = {
+          jamo = jamoPreset;
+          micro = inputPreset;
         };
+      };
 
-        home = {
-          file = {
-            ".local/share/easyeffects/irs/accudio48khz.irs".source = ./accudio48khz.irs;
-          };
+      home = {
+        file = {
+          ".local/share/easyeffects/irs/accudio48khz.irs".source = ./accudio48khz.irs;
         };
       };
     };

@@ -1,12 +1,12 @@
-{
-  flake = _: {
-    nixosModules.${baseNameOf ./.} = {
+_: {
+  angl.hardware.btrfs = {
+    nixos = {
       config,
       lib,
       pkgs,
       ...
     }: let
-      btrfsBalance = import ./btrfs-balance.nix {inherit pkgs lib;};
+      btrfsBalance = import ./_btrfs-balance.nix {inherit pkgs lib;};
 
       # Upstream defaults: https://github.com/kdave/btrfsmaintenance
       # (sysconfig.btrfsmaintenance)
@@ -37,7 +37,7 @@
             verbosity = "crit";
             extraOptions = [
               "--loadavg-target"
-              "5.0"
+              "2.0"
               "--throttle-factor"
               "1.0"
             ];

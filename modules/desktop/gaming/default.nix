@@ -8,16 +8,27 @@
     };
     nix-ld.url = "github:nix-community/nix-ld";
   };
-  flake = _: {
-    nixosModules.${baseNameOf ./.} = {
+
+  angl.desktop.gaming = {
+    nixos = {
       config,
       lib,
       pkgs,
+      host,
+      inputs,
+      user,
       ...
     }: let
       # wine = pkgs.wineWow64Packages.stagingFull;
       wine = pkgs.nix-gaming.wine-tkg;
     in {
+      imports = [
+        inputs.nix-gaming.nixosModules.wine
+        inputs.linuwowo.nixosModules.default
+        inputs.nix-ld.nixosModules.nix-ld
+        inputs.steam-config-nix.nixosModules.default
+      ];
+
       boot = {
         kernelModules = [
           "ntsync"
@@ -25,7 +36,7 @@
       };
 
       users.users = {
-        ${lib.userName} = {
+        ${user.userName} = {
           extraGroups = [
             "gamemode"
           ];
@@ -43,7 +54,7 @@
       programs = {
         linuwowo = {
           enable = true;
-          json = ./linuwowo.json;
+          json = ./${host.name}.json;
         };
 
         nix-ld.dev = {
@@ -65,9 +76,18 @@
         steam = {
           enable = true; # install steam
           package = pkgs.steam.override {
-            extraProfile = ''
-              export PROTON_ENABLE_WAYLAND=1
-            '';
+            extraProfile =
+              # bash
+              ''
+                export PROTON_ENABLE_WAYLAND=1
+                export PROTON_LOCAL_SHADER_CACHE=1
+                export PROTON_USE_NTSYNC=1
+                export LOW_LATENCY_LAYER=1
+                export LOW_LATENCY_LAYER_REFLEX=1
+                export __GL_SHADER_DISK_CACHE_SKIP_CLEANUP=1
+                export __GL_SHADER_DISK_CACHE_SIZE=12884901888
+
+              '';
           };
           extraCompatPackages = with pkgs; [
             proton-ge-bin
@@ -91,32 +111,70 @@
             defaultCompatTool = pkgs.proton-ge-bin;
 
             apps = let
-              wrappers = [
-                (lib.getExe pkgs.gamemode)
-              ];
-
-              env = {
-                DXVK_CONFIG = "dxvk.trackPipelineLifetime = True; dxvk.enableAsync = True;";
-                PROTON_LOCAL_SHADER_CACHE = 1;
-                PROTON_USE_NTSYNC = 1;
-                PROTON_ENABLE_WAYLAND = 1;
-                LOW_LATENCY_LAYER = 1;
-                LOW_LATENCY_LAYER_REFLEX = 1;
-                "__GL_SHADER_DISK_CACHE_SKIP_CLEANUP" = 1;
-                "__GL_SHADER_DISK_CACHE_SIZE" = 12884901888;
-              };
+              gamemode = lib.getExe config.programs.gamemode.package;
+              gamescope = lib.getExe config.programs.gamescope.package;
             in {
+              # Overwatch 2
               "2357570" = {
-                inherit wrappers;
-                env =
-                  {
-                    DXVK_HUD = "compiler";
-                    VKD3D_FEATURE_LEVEL = "12_2";
-                  }
-                  // env;
+                wrappers = [
+                  gamemode
+                ];
+                env = {
+                  DXVK_HUD = "compiler";
+                  VKD3D_FEATURE_LEVEL = "12_2";
+
+                  DXVK_CONFIG = "dxvk.trackPipelineLifetime = True; dxvk.enableAsync = True;";
+                };
                 args = [
                   "-dx12"
                 ];
+              };
+              # Deadlock
+              "1422450" = {
+                wrappers = [
+                  gamescope
+                  "-W"
+                  "2560"
+                  "-H"
+                  "1440"
+                  "-r"
+                  "144"
+                  "-f"
+                  "--"
+                  gamemode
+                ];
+                env = {
+                  "__GL_SHADER_DISK_CACHE_PATH" = "/home/${user.userName}/.cache/games/deadlock/";
+                };
+                args = [
+                  "-nojoy"
+                  "-vulkan"
+                  "-nosteamcontroller"
+                  "-nohltv"
+                  "-particles 1"
+                  "-softparticlesdefaultoff"
+                  "-particle_disable_diffuse"
+                ];
+                files.game = {
+                  place."game/citadel/gameinfo.gi".source = ./gameinfo.gi;
+                  patch."game/citadel/cfg/autoexec.cfg" = {
+                    format = "sourceConvars";
+                    content = {
+                      engine_low_latency_sleep_after_client_tick = 1;
+                      "set shadows" = 0;
+                      cl_updaterate = 60;
+                      cl_interp_ratio = 1;
+                      cl_resend = 0;
+                      cl_ragdoll_limit = 0;
+                      func_break_max_pieces = 0;
+                      fps_max = 0;
+                      fps_max_tools = 0;
+                      fps_max_ui = 120;
+                      mobile_fps_increase_during_touch = true;
+                    };
+                    createIfMissing = true;
+                  };
+                };
               };
             };
           };
@@ -126,7 +184,7 @@
           enable = true;
           enableWsi = true;
           capSysNice = false;
-          # package = pkgs.gamescope_git;
+          package = pkgs.gamescope_git;
 
           args = [
             "-W 2560"
@@ -136,23 +194,23 @@
         };
       };
 
-      virtualisation.waydroid = {
-        enable = true;
-        package = pkgs.waydroid-nftables;
-      };
-
-      systemd.tmpfiles.settings = {
-        "10-waydroid-config" = {
-          "/var/lib/waydroid/waydroid_base.prop" = {
-            "f+" = {
-              user = "root";
-              group = "root";
-              mode = "0644";
-              argument = "ro.hardware.gralloc=default\nro.hardware.egl=swiftshader\nsys.use_memfd=true";
-            };
-          };
-        };
-      };
+      # virtualisation.waydroid = {
+      #   enable = true;
+      #   package = pkgs.waydroid-nftables;
+      # };
+      #
+      # systemd.tmpfiles.settings = {
+      #   "10-waydroid-config" = {
+      #     "/var/lib/waydroid/waydroid_base.prop" = {
+      #       "f+" = {
+      #         user = "root";
+      #         group = "root";
+      #         mode = "0644";
+      #         argument = "ro.hardware.gralloc=default\nro.hardware.egl=swiftshader\nsys.use_memfd=true";
+      #       };
+      #     };
+      #   };
+      # };
 
       hardware = {
         xone.enable = true;
@@ -171,7 +229,7 @@
           text =
             # bash
             ''
-              GAMES_DIR="/home/${lib.userName}/.wine"
+              GAMES_DIR="/home/${user.userName}/.wine"
               wine=${lib.getExe config.programs.wine.package}
 
               if [[ -d "$GAMES_DIR" ]]; then
@@ -207,7 +265,7 @@
           installDlls = game: dir:
           # bash
           ''
-            GAME_DIR="/home/${lib.userName}/Games/${dir}"
+            GAME_DIR="/home/${user.userName}/Games/${dir}"
 
             if [[ -d "$GAME_DIR" ]]; then
               mkdir -p "$GAME_DIR/game_info/dlls"
@@ -235,7 +293,7 @@
           setupLinuxRuleZ = dir:
           # bash
           ''
-            GAME_DIR="/home/${lib.userName}/Games/${dir}"
+            GAME_DIR="/home/${user.userName}/Games/${dir}"
 
             if [[ -d "$GAME_DIR/game/bin/umu" ]]; then
               ln -sfn ${lib.getExe' pkgs.umu-launcher "umu-run"} "$GAME_DIR/game/bin/umu/umu-run"
@@ -253,123 +311,132 @@
           text = setupLinuxRuleZ "Assassins_Creed_Odyssey";
         };
       };
+    };
 
-      hm = {
-        home = {
-          file = {
-            ".config/heroic/tools/proton/Proton-LinUwUx-patch".source =
-              pkgs.angeldust-pkgs.proton-linuwux;
-            ".steam/root/compatibilitytools.d/Proton-LinUwUx-patch".source =
-              pkgs.angeldust-pkgs.proton-linuwux;
-          };
+    homeManager = {
+      config,
+      lib,
+      pkgs,
+      inputs,
+      osConfig,
+      user,
+      ...
+    }: {
+      imports = [inputs.steam-config-nix.homeModules.default];
 
-          packages = let
-            heroic = pkgs.heroic.override {
-              extraPkgs = pkgs':
-                with pkgs'; [
-                  config.programs.gamescope.package
-                  gamemode
-                ];
-            };
-          in
-            lib.attrValues
-            {
-              inherit
-                (pkgs)
-                # stuff
-                protonup-ng
-                cabextract
-                umu-launcher
-                # for linuxRuleZ scripts
-                zenity
-                ## Games
-                freesmlauncher
-                # (gamePkgs.osu-stable.override {
-                #   useGameMode = false;
-                # })
-                # veloren
-                # mindustry-wayland
-                # shattered-pixel-dungeon
-                # osu-lazer-bin
-                ;
-              inherit
-                (pkgs.nix-gaming)
-                winetricks-git
-                ;
-              inherit
-                heroic
-                ;
-            };
-
-          sessionVariables = {
-            STEAM_COMPAT_TOOLS_PATH = "/home/${lib.userName}/.steam/root/compatibilitytools.d";
-          };
+      home = {
+        file = {
+          ".config/heroic/tools/proton/Proton-LinUwUx-patch".source =
+            pkgs.angeldust-pkgs.proton-linuwux;
+          ".steam/root/compatibilitytools.d/Proton-LinUwUx-patch".source =
+            pkgs.angeldust-pkgs.proton-linuwux;
         };
 
-        systemd.user.services = {
-          steam-autostart = {
-            Unit = {
-              PartOf = ["graphical-session.target"];
-              After = ["graphical-session.target"];
-            };
+        packages = let
+          _heroic = pkgs.heroic.override {
+            extraPkgs = _pkgs': [
+              osConfig.programs.gamescope.package
+              osConfig.programs.gamemode.package
+            ];
+          };
+          osu-stable = inputs.nix-gaming.packages.${pkgs.stdenv.hostPlatform.system}.osu-stable;
+        in
+          lib.attrValues
+          {
+            inherit
+              (pkgs)
+              # stuff
+              protonup-ng
+              cabextract
+              umu-launcher
+              # for linuxRuleZ scripts
+              zenity
+              ## Games
+              freesmlauncher
+              # veloren
+              # mindustry-wayland
+              # shattered-pixel-dungeon
+              # osu-lazer-bin
+              ;
+            inherit
+              (pkgs.nix-gaming)
+              winetricks-git
+              ;
+            inherit
+              # heroic
+              osu-stable
+              ;
+          };
 
-            Install = {
-              WantedBy = ["graphical-session.target"];
-            };
+        sessionVariables = {
+          STEAM_COMPAT_TOOLS_PATH = "/home/${user.userName}/.steam/root/compatibilitytools.d";
+        };
+      };
 
-            Service = {
-              ExecStart = lib.concatStringsSep " " [
-                (lib.getExe config.programs.steam.package)
-                "-nochatui"
-                "-nofriendsui"
-                "-silent"
-              ];
-              Restart = "always";
+      systemd.user.services = {
+        steam-autostart = {
+          Unit = {
+            PartOf = ["graphical-session.target"];
+            After = ["graphical-session.target"];
+          };
+
+          Install = {
+            WantedBy = ["graphical-session.target"];
+          };
+
+          Service = {
+            ExecStart = lib.concatStringsSep " " [
+              (lib.getExe osConfig.programs.steam.package)
+              "-nochatui"
+              "-nofriendsui"
+              "-silent"
+            ];
+            Restart = "always";
+          };
+        };
+      };
+
+      programs = {
+        mangohud = {
+          enable = true;
+          package = pkgs.mangohud_git;
+          settingsPerApplication = {
+            wine-Overwatch = {
+              fps = true;
+              display_server = true;
+              winesync = true;
+              frametime = false;
+              frame_timing = false;
+              cpu_stats = false;
+              gpu_stats = false;
             };
           };
         };
+        lutris = {
+          enable = true;
+          package = pkgs.master.lutris;
 
-        programs = {
-          mangohud = {
-            enable = true;
-            package = pkgs.mangohud_git;
-            settingsPerApplication = {
-              wine-Overwatch = {
-                fps = true;
-                display_server = true;
-                winesync = true;
-                frametime = false;
-                frame_timing = false;
-                cpu_stats = false;
-                gpu_stats = false;
-              };
-            };
-          };
-          lutris = {
-            enable = true;
-
-            runners = {
-              wine = {
-                settings = {
-                  system.game_path = "/home/${lib.userName}/Lutris";
-                  runner = {
-                    runner_executable = "${wine}/bin/wine";
-                    version = "system";
-                  };
+          runners = {
+            wine = {
+              settings = {
+                system.game_path = "/home/${user.userName}/Lutris";
+                runner = {
+                  runner_executable = "${osConfig.programs.wine.package}/bin/wine";
+                  version = "system";
                 };
               };
             };
-            extraPackages = with pkgs; [
-              config.hm.programs.mangohud.package
-              config.programs.gamescope.package
-              gamemode
-              nix-gaming.winetricks-git
-              umu-launcher
-              vulkan-tools
-            ];
-            protonPackages = config.programs.steam.extraCompatPackages;
-            steamPackage = config.programs.steam.package;
           };
+          extraPackages = with pkgs; [
+            config.programs.mangohud.package
+            osConfig.programs.gamescope.package
+            osConfig.programs.gamemode.package
+            nix-gaming.winetricks-git
+            umu-launcher
+            vulkan-tools
+          ];
+          protonPackages = osConfig.programs.steam.extraCompatPackages;
+          steamPackage = osConfig.programs.steam.package;
         };
       };
     };

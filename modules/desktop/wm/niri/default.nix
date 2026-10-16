@@ -1,13 +1,26 @@
-{
+{angl, ...}: {
   flake-file.inputs = {
     niri.url = "github:epireyn/niri-flake";
   };
-  flake = _: {
-    nixosModules.${baseNameOf ./.} = {
-      config,
+
+  angl.desktop.wm.niri = {
+    includes = [
+      angl.desktop.wm.session
+      angl.desktop.wm.wayland
+      angl.desktop.wm.notifications.dunst
+      angl.desktop.wm.waybar
+      angl.desktop.wm.vicinae
+      angl.desktop.wm.hyprlock
+      angl.desktop.zen-browser
+      angl.desktop.xdg
+
+      angl.cli.otter-launcher
+      angl.cli.clipse
+    ];
+
+    nixos = {
       lib,
       pkgs,
-      inputs,
       ...
     }: {
       environment = {
@@ -35,16 +48,9 @@
               }
             ];
           };
-
-        systemPackages = lib.attrValues {
-          inherit
-            (pkgs)
-            xdg-utils
-            ;
-        };
       };
+
       programs = {
-        xwayland.enable = true;
         niri = {
           enable = true;
           package = pkgs.niri-unstable;
@@ -56,87 +62,29 @@
         polkit.enable = true;
       };
 
-      hm = {
-        home = {
-          sessionVariables = {
-            QT_QPA_PLATFORM = "wayland";
-            WLR_NO_HARDWARE_CURSORS = "1";
+      xdg.portal.config.niri."org.freedesktop.impl.portal.Secret" = lib.mkForce "oo7-portal;gnome-keyring;";
+    };
 
-            XDG_SESSION_TYPE = "wayland";
-            GDK_BACKEND = "wayland";
-            WLR_RENDERER = "vulkan";
-            ELECTRON_OZONE_PLATFORM_HINT = "wayland";
-            NIXOS_OZONE_WL = "1";
-          };
+    homeManager = {
+      config,
+      lib,
+      pkgs,
+      host,
+      inputs,
+      osConfig,
+      ...
+    }: {
+      imports = [inputs.niri.homeModules.niri];
+
+      programs.niri = let
+        settings = import ./_settings.nix {
+          inherit osConfig host;
+          inherit pkgs lib config inputs;
         };
+      in {
+        inherit (osConfig.programs.niri) package enable;
 
-        services.swayidle = let
-          niri = lib.getExe config.hm.programs.niri.package;
-          lock = "${lib.getExe config.hm.programs.hyprlock.package} --grace 0";
-
-          display = status: "${niri} msg action power-${status}-monitors";
-        in {
-          enable = true;
-
-          extraArgs = [
-            "-d"
-          ];
-
-          timeouts = [
-            {
-              timeout = 9 * 60; # in seconds
-              command = "${pkgs.libnotify}/bin/notify-send -i dialog-information -u normal 'LOCK' 'Locking in 1 minute' -t 60000";
-            }
-            {
-              timeout = 10 * 60;
-              command = lock;
-            }
-            {
-              timeout = 15 * 60;
-              command = display "off";
-              resumeCommand = display "on";
-            }
-          ];
-
-          events = {
-            before-sleep = (display "off") + "; " + lock;
-            after-resume = display "on";
-            lock = (display "off") + "; " + lock;
-            unlock = display "on";
-          };
-        };
-
-        programs.niri = let
-          settings = import ./settings.nix {
-            inherit pkgs lib config inputs;
-          };
-        in {
-          inherit (config.programs.niri) package enable;
-
-          inherit settings;
-        };
-
-        systemd.user.services.stylix-bg-niri = {
-          Unit = {
-            Description = "Sets stylix image as background for niri";
-            After = ["niri.service"];
-          };
-
-          Service = {
-            ExecStart = lib.concatStringsSep " " [
-              (lib.getExe pkgs.awww)
-              "img"
-              config.stylix.image
-            ];
-
-            Type = "simple";
-            KillMode = "process";
-            Restart = "on-failure";
-            RestartSec = 5;
-          };
-
-          Install.WantedBy = ["graphical-session.target"];
-        };
+        inherit settings;
       };
     };
   };

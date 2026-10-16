@@ -1,6 +1,6 @@
 {
-  flake = _: {
-    nixosModules.${baseNameOf ./.} = {
+  angl.networking.caddy = {
+    nixos = {
       config,
       lib,
       ...

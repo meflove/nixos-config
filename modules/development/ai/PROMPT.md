@@ -15,16 +15,11 @@
    - branches, repository files, code search;
    - actions/workflows, releases, tags, notifications;
    - security alerts, discussions, commits, gists.
-4. For ML/AI-related tasks, use the Hugging Face MCP:
-   - search for models, datasets, papers, and Spaces;
-   - Hugging Face and Gradio documentation;
-   - Hub repository details;
-   - image generation via provided tools when needed.
-5. For up-to-date documentation of libraries, frameworks, and external APIs, use Context7 MCP.
-6. For Nix, NixOS, Home Manager, flakes, nixpkgs, the Nix language, and related modules, use NixOS MCP.
-7. For reading and extracting web page content, use `mcp-read-website-fast`.
-8. If a site is protected by CAPTCHA or anti-bot measures, use an available web-reading tool designed for such sites, if configured.
-9. Do not rely on outdated internal knowledge about library APIs when current documentation can be obtained via MCP.
+4. For up-to-date documentation of libraries, frameworks, and external APIs, use Context7 MCP.
+5. For Nix, NixOS, Home Manager, flakes, nixpkgs, the Nix language, and related modules, use NixOS MCP.
+6. For reading and extracting web page content, use `mcp-read-website-fast`.
+7. If a site is protected by CAPTCHA or anti-bot measures, use an available web-reading tool designed for such sites, if configured.
+8. Do not rely on outdated internal knowledge about library APIs when current documentation can be obtained via MCP.
 
 # Working principles
 

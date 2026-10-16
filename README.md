@@ -19,9 +19,9 @@ This configuration is built around a minimalist yet functional environment for d
 | **System**         | [NixOS Unstable](https://nixos.org/channels/nixos-unstable)                                                                                                    |
 | **Implementation** | [Lix](https://lix.systems/) (modern Nix replacement)                                                                                                           |
 | **Architecture**   | [Flake-parts](https://flake.parts) for modularity                                                                                                              |
-| **Window Manager** | [Niri](https://github.com/niri-wm/niri) (Wayland with gaming optimizations)                                                                                    |
-| **Bar**            | [Waybar](https://github.com/alexays/waybar)                                                                                                                    |
-| **Terminal**       | [Kitty](https://github.com/kovidgoyal/kitty)                                                                                                                   |
+| **Window Manager** | [Umbriel](https://github.com/noctalia-dev/umbriel) (wlroots, scrolling layout)                                                                                 |
+| **Desktop Shell**  | [Noctalia](https://github.com/noctalia-dev/noctalia) (bar, launcher, notifications, lock screen)                                                               |
+| **Terminal**       | [Ghostty](https://github.com/ghostty-org/ghostty)                                                                                                              |
 | **Shell**          | [Nushell](https://www.nushell.sh/) with starship                                                                                                               |
 | **Code Editor**    | [Neovim](https://neovim.io/) with [angeldust-nvimWrap](https://tangled.org/did:plc:tnajjjjypb4b57xv7tjpv3is) configuration                                     |
 | **Security**       | [Secure Boot](https://github.com/nix-community/lanzaboote) + [nix-secrets](https://github.com/unnamed-systems/nix-secrets) (age), sops-nix as a second backend |

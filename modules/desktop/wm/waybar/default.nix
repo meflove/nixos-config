@@ -1,42 +1,35 @@
-{
-  flake = _: {
-    nixosModules.${baseNameOf ./.} = {
+{angl, ...}: {
+  angl.desktop.wm.waybar = {
+    includes = [angl.desktop.xdg];
+
+    homeManager = {
       config,
       lib,
       pkgs,
+      osConfig,
       ...
     }: {
-      hm = {
-        programs.waybar = {
-          enable = true;
-          systemd.enable = true;
+      programs.waybar = {
+        enable = true;
+        systemd.enable = true;
 
-          style = import ./style.nix {
-            inherit config;
-          };
-
-          settings = import ./settings.nix {
-            inherit pkgs lib config;
-          };
+        style = import ./_style.nix {
+          inherit config;
         };
 
-        # Add required packages for waybar modules
-        home.packages = lib.attrValues {
-          inherit
-            (pkgs)
-            playerctl # For MPRIS module
-            waybar-mpris
-            ;
+        settings = import ./_settings.nix {
+          inherit osConfig;
+          inherit pkgs lib config;
         };
+      };
 
-        # Wayland window manager settings
-        wayland.windowManager.hyprland = lib.mkIf config.programs.hyprland.enable {
-          settings = {
-            layerrule = [
-              "match:title waybar, blur 0"
-            ];
-          };
-        };
+      # Add required packages for waybar modules
+      home.packages = lib.attrValues {
+        inherit
+          (pkgs)
+          playerctl # For MPRIS module
+          waybar-mpris
+          ;
       };
     };
   };

@@ -3,20 +3,32 @@
 {
   description = "My NixOS configuration managed with flake-parts";
 
-  outputs = args: import ./lib args;
+  outputs = inputs:
+    inputs.flake-parts.lib.mkFlake
+    {
+      inherit inputs;
+    }
+    (
+      inputs.import-tree [
+        ./configurations
+        ./files
+        ./modules
+        ./shells
+      ]
+    );
 
   nixConfig = {
     allow-import-from-derivation = true;
     extra-experimental-features = ["pipe-operators"];
     extra-substituters = [
       "https://mirror.yandex.ru/nixos?priority=10"
-      "https://nixos-cache-proxy.cofob.dev?priority=20"
       "https://cache.nixos.org?priority=30"
       "https://aseipp-nix-cache.freetls.fastly.net?priority=20"
       "https://nix-gaming.cachix.org?priority=30"
       "https://chaotic-nyx.cachix.org?priority=30"
       "https://nix-community.cachix.org?priority=30"
       "https://hyprland.cachix.org?priority=30"
+      "https://umbriel.cachix.org?priority=30"
       "https://yazi.cachix.org?priority=30"
       "https://devenv.cachix.org?priority=30"
       "https://nvim-treesitter-main.cachix.org?priority=30"
@@ -26,11 +38,10 @@
       "https://meflove.cachix.org?priority=30"
       "https://nixpkgs-unfree.cachix.org?priority=30"
       "https://ayugram-desktop.cachix.org?priority=30"
-      "https://tg-owt.cachix.org?priority=30"
       "https://nix-secrets.cachix.org?priority=30"
-      "https://attic.xuyh0120.win/lantian?priority=30"
       "https://cache.xinux.uz?priority=30"
       "https://cache.nixos-cuda.org?priority=70"
+      "https://cache.flox.dev?priority=70"
     ];
     extra-trusted-public-keys = [
       "cache.nixos.org-1:6NCHdD59X431o0gWypbMrAURkbJ16ZPMQFGspcDShjY="
@@ -38,6 +49,7 @@
       "chaotic-nyx.cachix.org-1:HfnXSw4pj95iI/n17rIDy40agHj12WfF+Gqk6SonIT8="
       "nix-community.cachix.org-1:mB9FSh9qf2dCimDSUo8Zy7bkq5CX+/rkCWyvRCYg3Fs="
       "hyprland.cachix.org-1:a7pgxzMz7+chwVL3/pzj6jIBMioiJM7ypFP8PwtkuGc="
+      "umbriel.cachix.org-1:JfNq/2yg2S6D6z4Z2dVSZrZlDPQTKtexB6GAVLD98nw="
       "yazi.cachix.org-1:Dcdz63NZKfvUCbDGngQDAZq6kOroIrFoyO064uvLh8k="
       "devenv.cachix.org-1:w1cLUi8dv3hnoSPGAuibQv+f9TZLr6cv/Hm9XgU50cw="
       "nvim-treesitter-main.cachix.org-1:cbwE6blfW5+BkXXyeAXoVSu1gliqPLHo2m98E4hWfZQ="
@@ -47,11 +59,10 @@
       "meflove.cachix.org-1:daXeLaZBNNJOngNUDEoylRfvtai2uSFOqdg29fN+7N8="
       "nixpkgs-unfree.cachix.org-1:hqvoInulhbV4nJ9yJOEr+4wxhDV4xq2d1DK7S6Nj6rs="
       "ayugram-desktop.cachix.org-1:AZ5EqHrJsAKL5YkZYLPEsb1FdD9QlypUwQ0REcJftgA="
-      "tg-owt.cachix.org-1:lp0BukIhSK3EIyLcDhDZ5zABgT48nmNp6t4SnZ0wr8w="
       "nix-secrets.cachix.org-1:NSwybk1LexO4kPH755itLM1t2NGegVq9YR22KlG8Vp0="
-      "lantian:EeAUQ+W+6r7EtwnmYjeVwx5kOGEBpjlBfPlzGlTNvHc="
       "cache.xinux.uz:BXCrtqejFjWzWEB9YuGB7X2MV4ttBur1N8BkwQRdH+0="
       "cache.nixos-cuda.org:74DUi4Ye579gUqzH4ziL9IyiJBlDpMRn9MBN8oNan9M="
+      "flox-cache-public-1:7F4OyH7ZCnFhcze3fJdfyXYLQw/aV7GEed86nQ7IsOs="
     ];
   };
 
@@ -65,34 +76,23 @@
         };
         flake-parts.follows = "flake-parts";
         import-tree.follows = "import-tree";
-        pkgs-by-name.follows = "pkgs-by-name-for-flake-parts";
+        pkgs-by-name.follows = "pkgs-by-name";
         treefmt-nix.follows = "treefmt-nix";
       };
     };
     angeldust-nvimWrap = {
       url = "git+https://tangled.org/did:plc:tnajjjjypb4b57xv7tjpv3is";
       inputs = {
+        flake-parts.follows = "flake-parts";
+        import-tree.follows = "import-tree";
         neovim-nightly-overlay.inputs.flake-parts.follows = "flake-parts";
-        nu-lint.inputs.git-hooks = {
-          follows = "git-hooks";
-          inputs.flake-compat.follows = "flake-compat";
-        };
         pedantix.inputs = {
           flake-parts.follows = "flake-parts";
-          git-hooks-nix = {
-            follows = "git-hooks-nix";
-            inputs = {
-              flake-compat.follows = "flake-compat";
-              nixpkgs.follows = "nixpkgs";
-            };
-          };
+          git-hooks-nix.follows = "git-hooks-nix";
         };
         rustowl.inputs = {
           flake-parts.follows = "flake-parts";
-          git-hooks = {
-            follows = "git-hooks";
-            inputs.flake-compat.follows = "flake-compat";
-          };
+          git-hooks.follows = "git-hooks";
         };
         statix.inputs = {
           flake-parts.follows = "flake-parts";
@@ -100,6 +100,7 @@
           import-tree.follows = "import-tree";
         };
         treefmt-nix.follows = "treefmt-nix";
+        wrappers.follows = "wrappers";
       };
     };
     atuin = {
@@ -113,6 +114,15 @@
     ayugram-desktop = {
       url = "github:ndfined-crp/ayugram-desktop";
     };
+    bootvine = {
+      url = "git+https://codeberg.org/wvhulle/bootvine";
+      inputs = {
+        flake-parts.follows = "flake-parts";
+        import-tree.follows = "import-tree";
+        nixpkgs.follows = "nixpkgs";
+        rust-overlay.follows = "rust-overlay";
+      };
+    };
     chaotic = {
       url = "github:chaotic-cx/nyx";
       inputs = {
@@ -120,9 +130,11 @@
         nixpkgs.follows = "nixpkgs";
       };
     };
-    claude-agents = {
-      url = "github:contains-studio/agents";
-      flake = false;
+    dag = {
+      url = "github:denful/dag";
+    };
+    den = {
+      url = "github:denful/den";
     };
     devenv = {
       url = "github:cachix/devenv";
@@ -147,10 +159,6 @@
     };
     files = {
       url = "github:sini/files";
-    };
-    firefox-addons = {
-      url = "gitlab:rycee/nur-expressions?dir=pkgs/firefox-addons";
-      inputs.nixpkgs.follows = "nixpkgs";
     };
     flake-compat = {
       url = "github:NixOS/flake-compat";
@@ -225,6 +233,13 @@
         nixpkgs.follows = "nixpkgs";
       };
     };
+    jj-hooks = {
+      url = "github:mattwilkinsonn/jj-hooks";
+      inputs = {
+        hk-darwin.inputs.nixpkgs.follows = "nixpkgs";
+        nixpkgs.follows = "nixpkgs";
+      };
+    };
     jonhermansen-nur-packages = {
       url = "github:jonhermansen/nur-packages";
       inputs.nixpkgs.follows = "nixpkgs";
@@ -267,6 +282,13 @@
         treefmt-nix.follows = "treefmt-nix";
       };
     };
+    mcp-nixos = {
+      url = "github:utensils/mcp-nixos";
+      inputs = {
+        flake-parts.follows = "flake-parts";
+        nixpkgs.follows = "nixpkgs";
+      };
+    };
     mk-shell-bin = {
       url = "github:rrbutani/nix-mk-shell-bin";
     };
@@ -289,6 +311,10 @@
         flake-parts.follows = "flake-parts";
         nixpkgs.follows = "nixpkgs";
       };
+    };
+    nix-craftapps = {
+      url = "github:olafkfreund/nix-craftapps";
+      inputs.nixpkgs.follows = "nixpkgs";
     };
     nix-cursors = {
       url = "github:LilleAila/nix-cursors";
@@ -329,16 +355,25 @@
       url = "github:nix-community/nix-ld";
       inputs.nixpkgs.follows = "nixpkgs";
     };
+    nix-openclaw = {
+      url = "github:openclaw/nix-openclaw";
+      inputs = {
+        home-manager.follows = "home-manager";
+        nix-openclaw-tools.inputs.nixpkgs.follows = "nixpkgs";
+        nixpkgs.follows = "nixpkgs";
+      };
+    };
     nix-secrets = {
-      url = "github:unnamed-systems/nix-secrets";
+      url = "github:unnamed-systems/nix-secrets/8ebc3579d40a82fa2f13ed0bdca7e6ecbcc55f92";
       inputs.nixpkgs.follows = "nixpkgs";
     };
     nix-update = {
       url = "github:Mic92/nix-update";
-      inputs = {
-        nixpkgs.follows = "nixpkgs";
-        treefmt-nix.follows = "treefmt-nix";
-      };
+      inputs.nixpkgs.follows = "nixpkgs";
+    };
+    nix-wrapper-modules = {
+      url = "github:nix-community/nix-wrapper-modules";
+      inputs.nixpkgs.follows = "nixpkgs";
     };
     nix2container = {
       url = "github:nlewo/nix2container";
@@ -365,6 +400,10 @@
       url = "github:NixOS/nixos-hardware/master";
       inputs.nixpkgs.follows = "nixpkgs";
     };
+    nixos-management-skill = {
+      url = "github:michalzubkowicz/nixos-management-skill";
+      flake = false;
+    };
     nixpkgs = {
       url = "github:NixOS/nixpkgs/nixos-unstable";
     };
@@ -374,8 +413,19 @@
     nixpkgs-packages = {
       url = "github:NixOS/nixpkgs/nixos-unstable";
     };
+    nixpkgs-patcher = {
+      url = "github:gepbird/nixpkgs-patcher";
+    };
     nnf = {
       url = "github:thelegy/nixos-nftables-firewall";
+    };
+    noctalia = {
+      url = "github:noctalia-dev/noctalia";
+      inputs.nixpkgs.follows = "nixpkgs";
+    };
+    nu-scripts = {
+      url = "github:nushell/nu_scripts";
+      flake = false;
     };
     nur = {
       url = "github:nix-community/NUR";
@@ -456,16 +506,25 @@
       url = "git+https://tangled.org/did:plc:g5uweck3xar3m745g43giuhr";
       inputs = {
         flake-parts.follows = "flake-parts";
-        git-hooks-nix = {
-          follows = "git-hooks-nix";
-          inputs.flake-compat.follows = "flake-compat";
-        };
+        git-hooks-nix.follows = "git-hooks-nix";
         nixpkgs.follows = "nixpkgs";
         treefmt-nix.follows = "treefmt-nix";
       };
     };
     treefmt-nix = {
       url = "github:numtide/treefmt-nix";
+      inputs.nixpkgs.follows = "nixpkgs";
+    };
+    umbriel = {
+      url = "github:noctalia-dev/umbriel";
+      inputs.nixpkgs.follows = "nixpkgs";
+    };
+    umbriel-shaders = {
+      url = "github:noctalia-dev/community-umbriel-shaders";
+      flake = false;
+    };
+    wrappers = {
+      url = "github:nix-community/nix-wrapper-modules";
       inputs.nixpkgs.follows = "nixpkgs";
     };
     yazi = {

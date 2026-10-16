@@ -1,17 +1,16 @@
-{
+_: {
   flake-file.inputs = {
     zellij.url = "github:a-kenji/zellij-nix";
   };
-  flake = _: {
-    nixosModules.${baseNameOf ./.} = {
+  angl.cli.zellij = {
+    homeManager = {
       lib,
       pkgs,
-      inputs,
       ...
     }: {
-      hm.programs.zellij = {
+      programs.zellij = {
         enable = true;
-        package = inputs.zellij.packages.${lib.hostPlatform}.zellij;
+        package = pkgs.zellij;
         plugins = lib.attrValues {
           inherit
             (pkgs.zellijPlugins)
@@ -21,7 +20,6 @@
         settings = {
           # Appearance
           session_name = "angeldust";
-          attach_to_session = true;
           pane_frames = false;
           simplified_ui = false;
           styled_underlines = true;
@@ -49,7 +47,7 @@
           session_serialization = true;
         };
 
-        layouts = import ./layouts.nix;
+        layouts = import ./_layouts.nix;
 
         extraConfig = builtins.readFile ./bindsAndPlugins.kdl;
       };

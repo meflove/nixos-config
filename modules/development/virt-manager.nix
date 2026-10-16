@@ -1,0 +1,66 @@
+{
+  angl.development.virt-manager = {
+    nixos = {
+      lib,
+      pkgs,
+      user,
+      ...
+    }: {
+      boot = {
+        kernelParams = [
+          "intel_iommu=on"
+        ];
+        initrd.kernelModules = [
+          "vfio_pci"
+          "vfio"
+          "vfio_iommu_type1"
+        ];
+      };
+
+      users.users = {
+        ${user.userName} = {
+          extraGroups = [
+            "libvirtd"
+            "kvm"
+          ];
+        };
+      };
+
+      virtualisation = {
+        spiceUSBRedirection.enable = true;
+        libvirtd = {
+          enable = true;
+          qemu = {
+            package = pkgs.qemu_kvm;
+            runAsRoot = true;
+            swtpm.enable = true;
+
+            vhostUserPackages = lib.attrValues {
+              inherit
+                (pkgs)
+                virtiofsd
+                ;
+            };
+          };
+
+          firewallBackend = "nftables";
+        };
+      };
+
+      programs.virt-manager.enable = true;
+      security.polkit.enable = true;
+
+      environment = {
+        systemPackages = lib.attrValues {
+          inherit
+            (pkgs)
+            dnsmasq
+            ;
+        };
+        sessionVariables = {
+          LIBVIRT_DEFAULT_URI = "qemu:///system";
+        };
+      };
+    };
+  };
+}

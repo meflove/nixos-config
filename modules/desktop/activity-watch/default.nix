@@ -1,18 +1,50 @@
-{
-  flake = _: {
-    nixosModules.${baseNameOf ./.} = {
+_: let
+  port = 5600;
+  host = "activitywatch.home.arpa";
+in {
+  angl.desktop.activity-watch = {
+    nixos = _: {
+      nixpkgs.overlays = [
+        (final: prev: let
+          python3Packages = prev.python3Packages.overrideScope (_: py: {
+            peewee = py.peewee_3;
+          });
+          aw = prev.callPackage "${prev.path}/pkgs/applications/office/activitywatch/default.nix" {
+            inherit python3Packages;
+          };
+        in {
+          aw-qt = aw.aw-qt.overrideAttrs (_: {
+            makeWrapperArgs = [
+              "--suffix"
+              "PATH"
+              ":"
+              (prev.lib.makeBinPath [prev.xdg-utils])
+            ];
+          });
+          inherit (aw) aw-notify aw-server-rust aw-watcher-afk aw-watcher-window;
+          activitywatch = prev.callPackage "${prev.path}/pkgs/by-name/ac/activitywatch/package.nix" {
+            inherit (final) aw-qt aw-notify aw-server-rust aw-watcher-afk aw-watcher-window;
+          };
+        })
+      ];
+
+      services.caddy.virtualHosts."https://${host}".extraConfig = ''
+        reverse_proxy 127.0.0.1:${toString port} {
+          header_up Host localhost
+        }
+      '';
+    };
+
+    homeManager = {
       lib,
       pkgs,
       ...
     }: let
-      port = 5600;
-      host = "activitywatch.home.arpa";
-
       extension = pkgs.nur.repos.meain.firefox-addons.aw-watcher-web.overrideAttrs {
         passthru.addonId = "{ef87d84c-2127-493f-b952-5b4e744245bc}";
       };
 
-      categories = import ./categories.nix;
+      categories = import ./_categories.nix;
       mkJson = (pkgs.formats.json {}).generate;
       categorySets = [
         {
@@ -50,57 +82,49 @@
         '';
       };
     in {
-      services.caddy.virtualHosts."https://${host}".extraConfig = ''
-        reverse_proxy 127.0.0.1:${toString port} {
-          header_up Host localhost
-        }
-      '';
+      programs.zen-browser.globalExtensions = [extension];
 
-      hm = {
-        programs.zen-browser.globalExtensions = [extension];
+      services.activitywatch = {
+        enable = true;
 
-        services.activitywatch = {
-          enable = true;
+        settings = {
+          inherit port;
 
-          settings = {
-            inherit port;
-
-            cors = ["https://${host}"];
-          };
-
-          watchers = {
-            aw-watcher-window-wayland.package = pkgs.aw-watcher-window-wayland;
-
-            aw-notify.package = pkgs.angeldust-pkgs.aw-notify-rs;
-          };
+          cors = ["https://${host}"];
         };
 
-        # INFO: niri (--session) импортирует WAYLAND_DISPLAY в systemd --user и
-        #   ждёт завершения импорта ДО sd_notify READY=1, а graphical-session.target
-        #   стартует только после READY (niri.service: Type=notify,
-        #   Before=graphical-session.target). Иначе watcher поднимался бы раньше
-        #   niri и падал с "Failed to connect to wayland display".
-        systemd.user.targets.activitywatch = {
-          Unit.After = lib.mkForce ["graphical-session.target"];
-          Install.WantedBy = lib.mkForce ["graphical-session.target"];
+        watchers = {
+          aw-watcher-window-wayland.package = pkgs.aw-watcher-window-wayland;
+
+          aw-notify.package = pkgs.angeldust-pkgs.aw-notify-rs;
+        };
+      };
+
+      # INFO: niri (--session) импортирует WAYLAND_DISPLAY в systemd --user и
+      #   ждёт завершения импорта ДО sd_notify READY=1, а graphical-session.target
+      #   стартует только после READY (niri.service: Type=notify,
+      #   Before=graphical-session.target). Иначе watcher поднимался бы раньше
+      #   niri и падал с "Failed to connect to wayland display".
+      systemd.user.targets.activitywatch = {
+        Unit.After = lib.mkForce ["graphical-session.target"];
+        Install.WantedBy = lib.mkForce ["graphical-session.target"];
+      };
+
+      systemd.user.services.activitywatch-categories = {
+        Unit = {
+          Description = "Push ActivityWatch category taxonomy into aw-server settings";
+          After = ["activitywatch.service"];
+          PartOf = ["activitywatch.service"];
+          BindsTo = ["activitywatch.target"];
         };
 
-        systemd.user.services.activitywatch-categories = {
-          Unit = {
-            Description = "Push ActivityWatch category taxonomy into aw-server settings";
-            After = ["activitywatch.service"];
-            PartOf = ["activitywatch.service"];
-            BindsTo = ["activitywatch.target"];
-          };
-
-          Service = {
-            Type = "oneshot";
-            RemainAfterExit = true;
-            ExecStart = lib.getExe pushCategories;
-          };
-
-          Install.WantedBy = ["activitywatch.target"];
+        Service = {
+          Type = "oneshot";
+          RemainAfterExit = true;
+          ExecStart = lib.getExe pushCategories;
         };
+
+        Install.WantedBy = ["activitywatch.target"];
       };
     };
   };
